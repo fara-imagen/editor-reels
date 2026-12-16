@@ -1,92 +1,127 @@
 [
  {
-  "ini": 0.07,
-  "fin": 3.44,
+  "ini": 0.05,
+  "fin": 2.94,
   "texto": "Hoy te traigo otro consejo para mejorar las fotos de tus productos."
  },
  {
-  "ini": 3.44,
-  "fin": 7.08,
-  "texto": "Soy Matías y soy fotógrafo de productos para pymes. Y te traigo esta pregunta."
+  "ini": 3.17,
+  "fin": 5.51,
+  "texto": "Soy Matías y soy fotógrafo de productos para pymes."
  },
  {
-  "ini": 7.34,
-  "fin": 12.41,
-  "texto": "¿Alguna vez te preguntaste cómo hacen para sacar fotos con fondos blancos perfectos?"
+  "ini": 5.73,
+  "fin": 6.67,
+  "texto": "y te traigo esta pregunta."
  },
  {
-  "ini": 13.79,
-  "fin": 18.44,
-  "texto": "El truco es muy simple y lo podés hacer vos en tu casa solamente con una cartulina."
+  "ini": 7.15,
+  "fin": 8.87,
+  "texto": "¿Alguna vez te preguntaste cómo hacen"
  },
  {
-  "ini": 18.89,
-  "fin": 19.29,
+  "ini": 9.1,
+  "fin": 11.65,
+  "texto": "para sacar fotos con fondos blancos perfectos?"
+ },
+ {
+  "ini": 11.85,
+  "fin": 14.91,
+  "texto": "El truco es muy simple y lo podés hacer vos en tu casa,"
+ },
+ {
+  "ini": 15.13,
+  "fin": 16.38,
+  "texto": "solamente con una cartulina."
+ },
+ {
+  "ini": 16.56,
+  "fin": 16.89,
   "texto": "Primero,"
  },
  {
-  "ini": 19.48,
-  "fin": 20.76,
+  "ini": 17.16,
+  "fin": 18.37,
   "texto": "¿por qué importa tanto el fondo?"
  },
  {
-  "ini": 21.46,
-  "fin": 22.27,
+  "ini": 18.55,
+  "fin": 19.3,
   "texto": "Imaginate esto."
  },
  {
-  "ini": 22.64,
-  "fin": 23.72,
+  "ini": 19.49,
+  "fin": 20.52,
   "texto": "Estás en un bar."
  },
  {
-  "ini": 23.91,
-  "fin": 28.36,
-  "texto": "y hay un montón de ruido y vos querés hablar con una persona. Bueno, todo ese ruido es el fondo."
+  "ini": 20.76,
+  "fin": 23.16,
+  "texto": "y hay un montón de ruido y vos querés hablar con una persona."
  },
  {
-  "ini": 28.36,
-  "fin": 31.14,
-  "texto": "Si de fondo en tu producto se ve un televisor o un…"
+  "ini": 23.39,
+  "fin": 24.88,
+  "texto": "Bueno, todo ese ruido es el fondo."
  },
  {
-  "ini": 31.14,
-  "fin": 35.63,
-  "texto": "o mantel, o cosas que habían sobre la mesa, eso está hablando más fuerte que tu producto."
+  "ini": 25.19,
+  "fin": 27.5,
+  "texto": "Si de fondo en tu producto se ve o un televisor"
  },
  {
-  "ini": 36.37,
-  "fin": 41.87,
-  "texto": "Vas a hacer esto. Te vas a conseguir una cartulina lo suficientemente grande para que ocupe todo el tamaño de tu producto."
+  "ini": 27.74,
+  "fin": 28.54,
+  "texto": "o un mantel,"
  },
  {
-  "ini": 42.4,
-  "fin": 46.81,
+  "ini": 28.78,
+  "fin": 32.13,
+  "texto": "o cosas que habían sobre la mesa, eso está hablando más fuerte que tu producto."
+ },
+ {
+  "ini": 32.4,
+  "fin": 33.03,
+  "texto": "vas a hacer esto."
+ },
+ {
+  "ini": 33.21,
+  "fin": 34.43,
+  "texto": "te vas a conseguir una cartulina"
+ },
+ {
+  "ini": 34.67,
+  "fin": 37.68,
+  "texto": "lo suficientemente grande para que ocupe todo el tamaño de tu producto."
+ },
+ {
+  "ini": 37.9,
+  "fin": 42.24,
   "texto": "y vas a pegar un extremo a la pared y el otro vas a dejar que caiga sobre la mesa haciendo una curva"
  },
  {
-  "ini": 47.81,
-  "fin": 51.97,
+  "ini": 42.45,
+  "fin": 46.57,
   "texto": "Esa curva es importante porque logra ese efecto del fondo continuo perfecto."
  },
  {
-  "ini": 53.44,
-  "fin": 53.81,
+  "ini": 47.05,
+  "fin": 47.35,
   "texto": "Ahora..."
  },
  {
-  "ini": 54.05,
-  "fin": 56.87,
+  "ini": 47.65,
+  "fin": 50.42,
   "texto": "No dejes tu producto tan pegado al fondo, así no le hace sombra."
  },
  {
-  "ini": 57.33,
-  "fin": 62.8,
-  "texto": "y algo muy importante, que elijas siempre el mismo color de fondo, para que todas tus fotos se vean iguales."
+  "ini": 50.78,
+  "fin": 54.11,
+  "texto": "Y algo muy importante: que elijas siempre el mismo color de fondo,"
  },
  {
-  "ini": 63.12,
-  "fin": 66.16,
-  "texto": "Seguime que en el próximo video te cuento cómo iluminarlo bien."
+  "ini": 54.11,
+  "fin": 58.71,
+  "texto": "para que todas tus fotos se vean iguales. Seguime que en el próximo video te cuento cómo iluminarlo bien."
  }
 ]

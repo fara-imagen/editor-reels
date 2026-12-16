@@ -11,3 +11,5 @@
 - Cabeza tapa el centro superior: detrás de la cabeza solo cosas que no hay que leer; textos en la zona pecho (y 1100–1480).
 - Entorno en la nube: huggingface.co bloqueado; los modelos bajan de GitHub (setup.sh). Chrome en /usr/bin/google-chrome (exportar.sh lo detecta).
 - Export se quedaba sin memoria (OOM) en la nube: CONC=1 bash scripts/exportar.sh (concurrencia 1 y caché de video de 512 MB).
+- Logo roto en la vista previa publicada: staticFile() da rutas absolutas (/logos/...); preview/index.html fija window.remotion_staticBase = "." para que sean relativas.
+- Desfase audio/labios que crece en cada corte: con ffmpeg -ss/-to el video de cada tramo dura más que el audio y el concat los desalinea. Cortar a 30 fps con duración exacta en cuadros y el audio con apad+atrim a esa duración (ver reels/fondo-blanco/cortes.py).
