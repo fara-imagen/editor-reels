@@ -10,3 +10,4 @@
 - Whisper de este modelo no da tiempos por palabra: palabras.py los reparte según la energía de la voz y las sílabas.
 - Cabeza tapa el centro superior: detrás de la cabeza solo cosas que no hay que leer; textos en la zona pecho (y 1100–1480).
 - Entorno en la nube: huggingface.co bloqueado; los modelos bajan de GitHub (setup.sh). Chrome en /usr/bin/google-chrome (exportar.sh lo detecta).
+- Export se quedaba sin memoria (OOM) en la nube: CONC=1 bash scripts/exportar.sh (concurrencia 1 y caché de video de 512 MB).

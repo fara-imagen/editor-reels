@@ -13,5 +13,6 @@ fi
 "$PY" scripts/mix.py --audio $D/mix.mp3
 cp preview/index.html $D/index.html
 cp public/archivo.woff2 $D/archivo.woff2
+cp public/plexmono-500.woff2 $D/plexmono-500.woff2 2>/dev/null || true
 npx esbuild preview/main.tsx --bundle --minify --format=iife --outfile=$D/app.js --log-level=error --define:process.env.NODE_ENV='"production"'
 du -sh $D/* | tr '\n' ' '; echo; echo LISTO
