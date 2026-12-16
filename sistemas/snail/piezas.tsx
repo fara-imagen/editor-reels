@@ -45,7 +45,7 @@ export const Pregunta: React.FC<{t: number; at: number; fin: number; n: string; 
       </div>
       <div style={{marginTop: 22, fontWeight: 600, fontSize: 52, lineHeight: 1.18, color: SNAIL.petroleo}}>
         <Palabras t={t} at={at + 0.4} texto={antes} cada={0.05} />
-        <span style={{display: 'inline-block', opacity: prog(t, at + 0.4 + antes.split(' ').length * 0.05, 0.35)}}>
+        <span style={{display: 'inline-block', marginRight: '0.25em', opacity: prog(t, at + 0.4 + antes.split(' ').length * 0.05, 0.35)}}>
           <Enfasis t={t} at={enfAt} tinta={SNAIL.petroleo}>{enfasis}</Enfasis>
         </span>
         {despues && <Palabras t={t} at={at + 0.6 + antes.split(' ').length * 0.05} texto={despues} />}

@@ -1,0 +1,82 @@
+[
+ {
+  "ini": 0.28,
+  "fin": 1.46,
+  "texto": "Acá Pedro dice:"
+ },
+ {
+  "ini": 1.99,
+  "fin": 3.13,
+  "texto": "Yo no terminé de entender"
+ },
+ {
+  "ini": 3.4,
+  "fin": 6.11,
+  "texto": "si son un estudio de diseño o una matricería."
+ },
+ {
+  "ini": 7.66,
+  "fin": 8.47,
+  "texto": "Somos"
+ },
+ {
+  "ini": 9.32,
+  "fin": 10.13,
+  "texto": "muy"
+ },
+ {
+  "ini": 10.93,
+  "fin": 11.56,
+  "texto": "buenos"
+ },
+ {
+  "ini": 11.88,
+  "fin": 13.36,
+  "texto": "matriceros diseñando"
+ },
+ {
+  "ini": 13.92,
+  "fin": 16.32,
+  "texto": "y somos muy buenos diseñadores haciendo matricería."
+ },
+ {
+  "ini": 16.73,
+  "fin": 17.01,
+  "texto": "O sea,"
+ },
+ {
+  "ini": 17.42,
+  "fin": 20.91,
+  "texto": "hacemos las dos cosas. La matricería es un medio para lograr"
+ },
+ {
+  "ini": 21.5,
+  "fin": 24.34,
+  "texto": "los productos. Básicamente somos un estudio de diseño,"
+ },
+ {
+  "ini": 25.17,
+  "fin": 26.78,
+  "texto": "pero es como decir,"
+ },
+ {
+  "ini": 27.02,
+  "fin": 31.74,
+  "texto": "si pensásemos en arquitectura: si somos un estudio de arquitectura, no; somos más bien la constructora."
+ },
+ {
+  "ini": 32.37,
+  "fin": 32.84,
+  "texto": "Hacemos"
+ },
+ {
+  "ini": 33.18,
+  "fin": 35.46,
+  "texto": "el desarrollo completo desde la idea"
+ },
+ {
+  "ini": 36.01,
+  "fin": 39.43,
+  "texto": "hasta el producto, hasta el embalaje, hasta el armado y lo que sea necesario."
+ }
+]

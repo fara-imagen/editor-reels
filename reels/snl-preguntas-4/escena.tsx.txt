@@ -1,0 +1,14 @@
+// Gráficos PROPIOS de este reel. Reel Snail · Preguntas (parte 4): pregunta 04 (consolipedro).
+import React from 'react';
+import {useT} from './kit';
+import {Pregunta} from '../sistemas/snail/piezas';
+
+export const Detras: React.FC = () => null;
+
+export const Delante: React.FC = () => {
+  const t = useT();
+  return (
+    <Pregunta t={t} at={0.2} fin={7.35} n="04" usuario="consolipedro" enfAt={3.85}
+      antes="Yo no terminé de entender si son un" enfasis="estudio de diseño" despues="o una matricería." />
+  );
+};
