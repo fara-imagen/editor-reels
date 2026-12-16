@@ -1,0 +1,28 @@
+{
+  "name": "editor-reels",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Base de Remotion para editar reels 9:16 con subtítulos y motion graphics",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@remotion/cli": "4.0.536",
+    "@remotion/player": "4.0.536",
+    "esbuild": "^0.28.2",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "remotion": "4.0.536"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "studio": "remotion studio",
+    "check": "tsc"
+  }
+}

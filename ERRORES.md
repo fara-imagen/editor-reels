@@ -1,0 +1,12 @@
+# Errores resueltos (leer antes de editar; sumar cada error nuevo en una línea)
+
+- Audio tartamudo en la vista previa: usar UNA sola pista ya mezclada (mix.mp3) y el video mudo. Nunca varios Html5Audio.
+- Parpadeo con motion blur: el filtro SVG va como hermano del elemento, nunca anidado; el vidrio sin backdrop-filter.
+- CSS 3D (preserve-3d) parpadea bajo opacidad o filtro: dibujar el 3D como SVG proyectado (ver sistemas/fara/ejemplo-dic1.tsx.txt, Caja).
+- public/ no acepta symlinks: copiar el video (lo hace scripts/preparar.sh).
+- Persona recortada: decodificar el WebM con -c:v libvpx-vp9 para conservar la transparencia.
+- Render: OffthreadVideo con toneMapped={false} para no cambiar el color del original.
+- Whisper cortaba el final de frases rápidas (límite de tokens por segundo): transcribir() suma 1 s de silencio al final.
+- Whisper de este modelo no da tiempos por palabra: palabras.py los reparte según la energía de la voz y las sílabas.
+- Cabeza tapa el centro superior: detrás de la cabeza solo cosas que no hay que leer; textos en la zona pecho (y 1100–1480).
+- Entorno en la nube: huggingface.co bloqueado; los modelos bajan de GitHub (setup.sh). Chrome en /usr/bin/google-chrome (exportar.sh lo detecta).

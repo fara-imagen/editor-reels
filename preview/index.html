@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reel · vista previa</title>
+<meta name="claude:search" content="Vista previa de un reel vertical 9:16 con subtítulos y gráficos animados sobre un video de una persona hablando a cámara. Se reproduce con un reproductor de video con línea de tiempo y código de tiempo debajo.">
+<style>
+@font-face{font-family:'Archivo';src:url('archivo.woff2') format('woff2');font-weight:100 900;font-stretch:62.5% 125%;}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#111111;color:#FFFFFF;font-family:Archivo,system-ui,sans-serif}
+.wrap{min-height:100vh;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:24px;padding:16px}
+.left{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tc{font-size:15px;opacity:.74;font-variant-numeric:tabular-nums}
+.panel{width:340px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;font-weight:600;font-stretch:112%;letter-spacing:-.02em;margin:0}
+h2{font-size:17px;font-weight:600;margin:8px 0 0}h2 span{font-weight:400;opacity:.6;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px Archivo,sans-serif;color:#FFFFFF;background:#222222;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:11px 14px;min-height:44px;cursor:pointer}
+button.on{background:#3D7BFF;border-color:#3D7BFF}button.full{width:100%}
+button:focus-visible{outline:2px solid #7AA5FF;outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:#3D7BFF}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto}
+li{padding:10px 12px;border-radius:10px;background:#222222;cursor:pointer;font-size:15px;line-height:1.35;border:1px solid transparent}
+li b{font-variant-numeric:tabular-nums;color:#7AA5FF;margin-right:6px}
+li.act{border-color:rgba(255,255,255,.35)}li.loop{background:#333333;border-color:#3D7BFF}
+.hint{font-size:14px;opacity:.7;margin:0}
+</style></head>
+<body><div id="root"></div><script src="app.js"></script></body></html>

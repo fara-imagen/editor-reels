@@ -1,0 +1,374 @@
+{
+  "nota": "SFX sintetizados (sin derechos). Normalizados para sonar DEBAJO de la voz a −16 LUFS. volumen = multiplicador recomendado en Remotion/ffmpeg.",
+  "frecuencia_max": "1 SFX cada ~1.5 s; nunca dos a la vez salvo hit + riser.",
+  "sonidos": {
+    "whoosh_short": {
+      "archivo": "whoosh_short.wav",
+      "duracion": 0.48,
+      "uso": "Cortes con punch-in, entrada de tarjetas y textos.",
+      "loudness_100ms": -22,
+      "pico_db": -14.5,
+      "volumen": 1
+    },
+    "whoosh_short_alt": {
+      "archivo": "whoosh_short_alt.wav",
+      "duracion": 0.46,
+      "uso": "Variante de whoosh_short (alternar para no repetir).",
+      "loudness_100ms": -22,
+      "pico_db": -15.8,
+      "volumen": 1
+    },
+    "whoosh_long": {
+      "archivo": "whoosh_long.wav",
+      "duracion": 0.73,
+      "uso": "Transiciones de escena y entre partes del módulo.",
+      "loudness_100ms": -21,
+      "pico_db": -13.3,
+      "volumen": 1
+    },
+    "swipe": {
+      "archivo": "swipe.wav",
+      "duracion": 0.22,
+      "uso": "Deslizamientos laterales, cambio de diapositiva o panel.",
+      "loudness_100ms": -23,
+      "pico_db": -15.9,
+      "volumen": 1
+    },
+    "pop": {
+      "archivo": "pop.wav",
+      "duracion": 0.23,
+      "uso": "Palabra clave (KeywordPop), logos e íconos que aparecen.",
+      "loudness_100ms": -22,
+      "pico_db": -15.1,
+      "volumen": 1
+    },
+    "pop_alt": {
+      "archivo": "pop_alt.wav",
+      "duracion": 0.23,
+      "uso": "Variante de pop (segundo elemento seguido).",
+      "loudness_100ms": -22,
+      "pico_db": -15.5,
+      "volumen": 1
+    },
+    "tick": {
+      "archivo": "tick.wav",
+      "duracion": 0.075,
+      "uso": "Ítems de lista, pasos, contadores.",
+      "loudness_100ms": -24,
+      "pico_db": -14.1,
+      "volumen": 1
+    },
+    "tick_alt": {
+      "archivo": "tick_alt.wav",
+      "duracion": 0.075,
+      "uso": "Variante de tick.",
+      "loudness_100ms": -24,
+      "pico_db": -14.5,
+      "volumen": 1
+    },
+    "click": {
+      "archivo": "click.wav",
+      "duracion": 0.09,
+      "uso": "Clic de interfaz, botón, selección.",
+      "loudness_100ms": -24,
+      "pico_db": -6.5,
+      "volumen": 1
+    },
+    "mouse_click": {
+      "archivo": "mouse_click.wav",
+      "duracion": 0.155,
+      "uso": "Clic de ratón en cada cambio de pantalla (corte seco, sin transición visual).",
+      "loudness_100ms": -21.2,
+      "pico_db": -6,
+      "volumen": 1
+    },
+    "hit_soft": {
+      "archivo": "hit_soft.wav",
+      "duracion": 0.48,
+      "uso": "Titular del gancho, cifra destacada.",
+      "loudness_100ms": -21,
+      "pico_db": -13.5,
+      "volumen": 1
+    },
+    "hit_deep": {
+      "archivo": "hit_deep.wav",
+      "duracion": 0.9,
+      "uso": "Golpe fuerte: revelación, inicio del módulo (con riser).",
+      "loudness_100ms": -20,
+      "pico_db": -12.6,
+      "volumen": 1
+    },
+    "riser_short": {
+      "archivo": "riser_short.wav",
+      "duracion": 0.63,
+      "uso": "Tensión antes de un hit o revelación (termina donde cae el hit).",
+      "loudness_100ms": -23,
+      "pico_db": -15.3,
+      "volumen": 1
+    },
+    "ding": {
+      "archivo": "ding.wav",
+      "duracion": 0.72,
+      "uso": "Checks, tareas completadas, resultado logrado.",
+      "loudness_100ms": -23,
+      "pico_db": -18.7,
+      "volumen": 1
+    },
+    "typing_burst": {
+      "archivo": "typing_burst.wav",
+      "duracion": 0.592,
+      "uso": "TerminalCommand y texto que se escribe.",
+      "loudness_100ms": -25,
+      "pico_db": -10.5,
+      "volumen": 1
+    },
+    "glitch_short": {
+      "archivo": "glitch_short.wav",
+      "duracion": 0.26,
+      "uso": "Error, «esto no funciona», cambio brusco.",
+      "loudness_100ms": -24,
+      "pico_db": -21.1,
+      "volumen": 1
+    },
+    "boom": {
+      "archivo": "boom.wav",
+      "duracion": 1.7,
+      "uso": "Golpe cinematográfico con cola: primer cuadro del gancho, gran revelación.",
+      "loudness_100ms": -19,
+      "pico_db": -12.6,
+      "volumen": 1
+    },
+    "enter_key": {
+      "archivo": "enter_key.wav",
+      "duracion": 0.145,
+      "uso": "Tecla Enter: enviar un prompt, confirmar.",
+      "loudness_100ms": -22,
+      "pico_db": -8.8,
+      "volumen": 1
+    },
+    "sparkle": {
+      "archivo": "sparkle.wav",
+      "duracion": 0.98,
+      "uso": "Destello: resultado «premium», logro, aparición mágica.",
+      "loudness_100ms": -25,
+      "pico_db": -19.5,
+      "volumen": 1
+    },
+    "whoosh_rev": {
+      "archivo": "whoosh_rev.wav",
+      "duracion": 0.61,
+      "uso": "Whoosh inverso que se corta seco: zoom hacia atrás, antes de una revelación.",
+      "loudness_100ms": -22,
+      "pico_db": -15.1,
+      "volumen": 1
+    },
+    "notif": {
+      "archivo": "notif.wav",
+      "duracion": 0.435,
+      "uso": "Burbuja de notificación: comentario enviado, mensaje recibido.",
+      "loudness_100ms": -23,
+      "pico_db": -17.4,
+      "volumen": 1
+    },
+    "lock": {
+      "archivo": "lock.wav",
+      "duracion": 0.52,
+      "uso": "Clic de conexión o desbloqueo: dos piezas que encajan.",
+      "loudness_100ms": -23,
+      "pico_db": -12.8,
+      "volumen": 1
+    },
+    "typing_long": {
+      "archivo": "typing_long.wav",
+      "duracion": 1.403,
+      "uso": "Tecleo largo (≈ 1.3 s): prompts y código que se escriben.",
+      "loudness_100ms": -25,
+      "pico_db": -9.9,
+      "volumen": 1
+    },
+    "cam_swoosh": {
+      "archivo": "cam_swoosh.wav",
+      "duracion": 0.72,
+      "uso": "Latigazo de cámara (paneo rápido a la derecha, cambio de plano).",
+      "loudness_100ms": -21,
+      "pico_db": -13.8,
+      "volumen": 1
+    },
+    "cam_swoosh_alt": {
+      "archivo": "cam_swoosh_alt.wav",
+      "duracion": 0.66,
+      "uso": "Latigazo de cámara hacia la izquierda (alternar con cam_swoosh).",
+      "loudness_100ms": -21,
+      "pico_db": -13.6,
+      "volumen": 1
+    },
+    "cam_push": {
+      "archivo": "cam_push.wav",
+      "duracion": 1.3,
+      "uso": "Empuje lento de cámara (acercamiento o alejamiento suave).",
+      "loudness_100ms": -24,
+      "pico_db": -17.3,
+      "volumen": 1
+    },
+    "stamp": {
+      "archivo": "stamp.wav",
+      "duracion": 0.32,
+      "uso": "Sello que cae: «desactualizado», «plano listo», «obsoleto».",
+      "loudness_100ms": -22,
+      "pico_db": -13.6,
+      "volumen": 1
+    },
+    "freeze": {
+      "archivo": "freeze.wav",
+      "duracion": 1.56,
+      "uso": "Congelado: cristales y brillo suspendido (precio congelado).",
+      "loudness_100ms": -24,
+      "pico_db": -14.6,
+      "volumen": 1
+    },
+    "counter_roll": {
+      "archivo": "counter_roll.wav",
+      "duracion": 0.698,
+      "uso": "Cifra que cuenta (≈ 0.9 s de ticks que aceleran y frenan).",
+      "loudness_100ms": -25,
+      "pico_db": -18.3,
+      "volumen": 1
+    },
+    "card_flip": {
+      "archivo": "card_flip.wav",
+      "duracion": 0.26,
+      "uso": "Tarjeta que gira o entra de canto.",
+      "loudness_100ms": -23,
+      "pico_db": -16.5,
+      "volumen": 1
+    },
+    "riser_long": {
+      "archivo": "riser_long.wav",
+      "duracion": 1.65,
+      "uso": "Riser de 1.6 s antes de una gran revelación (termina en el golpe).",
+      "loudness_100ms": -23,
+      "pico_db": -14.8,
+      "volumen": 1
+    },
+    "ui_tap": {
+      "archivo": "ui_tap.wav",
+      "duracion": 0.1,
+      "uso": "Toque suave del cursor sobre una opción de la interfaz.",
+      "loudness_100ms": -25,
+      "pico_db": -13.9,
+      "volumen": 1
+    },
+    "page_flip": {
+      "archivo": "page_flip.wav",
+      "duracion": 0.63,
+      "uso": "Hojas de calendario que pasan (≈ 0.7 s).",
+      "loudness_100ms": -25,
+      "pico_db": -16.8,
+      "volumen": 1
+    },
+    "brand_hit": {
+      "archivo": "brand_hit.wav",
+      "duracion": 1.8,
+      "uso": "Revelación de marca: golpe grave + destello (logo, titular grande).",
+      "loudness_100ms": -19,
+      "pico_db": -13.2,
+      "volumen": 1
+    },
+    "coin": {
+      "archivo": "coin.wav",
+      "duracion": 0.605,
+      "uso": "Moneda: ingresos, comisión o pago que entra.",
+      "loudness_100ms": -23,
+      "pico_db": -18.4,
+      "volumen": 1
+    },
+    "file_drop": {
+      "archivo": "file_drop.wav",
+      "duracion": 0.375,
+      "uso": "Archivo que se suelta en su zona: golpe sordo + papel.",
+      "loudness_100ms": -22,
+      "pico_db": -14.9,
+      "volumen": 1
+    },
+    "scan_blip": {
+      "archivo": "scan_blip.wav",
+      "duracion": 0.15,
+      "uso": "Línea de detección (colócalo con tono ascendente en cada línea).",
+      "loudness_100ms": -27,
+      "pico_db": -17.5,
+      "volumen": 1
+    },
+    "merge_whoosh": {
+      "archivo": "merge_whoosh.wav",
+      "duracion": 0.52,
+      "uso": "Fusión: dos barridos que convergen y se juntan.",
+      "loudness_100ms": -22,
+      "pico_db": -16.3,
+      "volumen": 1
+    },
+    "success_chime": {
+      "archivo": "success_chime.wav",
+      "duracion": 0.89,
+      "uso": "Resultado listo: dos notas brillantes (importación, 6/6 reglas).",
+      "loudness_100ms": -22,
+      "pico_db": -16.5,
+      "volumen": 1
+    },
+    "check_tick": {
+      "archivo": "check_tick.wav",
+      "duracion": 0.12,
+      "uso": "Check de lista (tono ascendente en checks consecutivos).",
+      "loudness_100ms": -26,
+      "pico_db": -17.1,
+      "volumen": 1
+    },
+    "chart_draw": {
+      "archivo": "chart_draw.wav",
+      "duracion": 2.1,
+      "uso": "Curva que se dibuja: barrido ascendente suave (≈ 2 s, recortable).",
+      "loudness_100ms": -27,
+      "pico_db": -20.7,
+      "volumen": 1
+    },
+    "bar_grow": {
+      "archivo": "bar_grow.wav",
+      "duracion": 0.48,
+      "uso": "Barras o aros que crecen: barrido corto y tenue.",
+      "loudness_100ms": -27,
+      "pico_db": -21,
+      "volumen": 1
+    },
+    "data_pulse": {
+      "archivo": "data_pulse.wav",
+      "duracion": 0.99,
+      "uso": "Llegan datos al centro: pulso grave con eco.",
+      "loudness_100ms": -22,
+      "pico_db": -14.8,
+      "volumen": 1
+    },
+    "shield_ping": {
+      "archivo": "shield_ping.wav",
+      "duracion": 0.6,
+      "uso": "Sello de seguridad: ping cristalino.",
+      "loudness_100ms": -24,
+      "pico_db": -20.1,
+      "volumen": 1
+    },
+    "save_ping": {
+      "archivo": "save_ping.wav",
+      "duracion": 0.41,
+      "uso": "«Guardado ✓»: ping breve de dos notas.",
+      "loudness_100ms": -25,
+      "pico_db": -20.5,
+      "volumen": 1
+    },
+    "price_blip": {
+      "archivo": "price_blip.wav",
+      "duracion": 0.08,
+      "uso": "Latido de precio: blip muy bajo (solo en algunos destellos).",
+      "loudness_100ms": -30,
+      "pico_db": -17.1,
+      "volumen": 1
+    }
+  }
+}

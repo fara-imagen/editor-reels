@@ -1,0 +1,9 @@
+node_modules/
+trabajo/*
+!trabajo/.gitkeep
+preview/dist/
+out/
+public/video.mp4
+public/persona.webm
+public/archivo.woff2
+*.log
