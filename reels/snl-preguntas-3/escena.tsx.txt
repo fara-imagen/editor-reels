@@ -1,0 +1,37 @@
+// Gráficos PROPIOS de este reel. Reel Snail · Preguntas (parte 3): pregunta 03 (tere.delariva) + llamada al mate.
+import React from 'react';
+import {useT, prog, Trazo} from './kit';
+import {Pregunta} from '../sistemas/snail/piezas';
+import {SNAIL} from '../sistemas/snail/tema';
+
+export const Detras: React.FC = () => null;
+
+// Llamada de plano: círculo sobre el mate + línea quebrada hasta la etiqueta (10,9 – 15,5 s).
+const LlamadaMate: React.FC<{t: number; at: number; fin: number}> = ({t, at, fin}) => {
+  const o = 1 - prog(t, fin, 0.35);
+  if (t < at || o <= 0) return null;
+  const pl = prog(t, at + 0.75, 0.4);
+  return (
+    <div style={{position: 'absolute', inset: 0, opacity: o, filter: 'drop-shadow(0 2px 8px rgba(2,31,45,0.6))'}}>
+      <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
+        <Trazo t={t} at={at} dur={0.5} d="M830.2 1345.2 A120 120 0 1 1 999.8 1514.8 A120 120 0 1 1 830.2 1345.2" largo={754} color={SNAIL.caracol} ancho={5} />
+        <Trazo t={t} at={at + 0.45} dur={0.45} d="M830.2 1345.2 L730 1245 L410 1245" largo={462} color={SNAIL.caracol} ancho={5} />
+      </svg>
+      <div style={{position: 'absolute', left: 410, top: 1196, fontFamily: SNAIL.mono, fontWeight: 500, fontSize: 26,
+        letterSpacing: '0.12em', color: SNAIL.caracol, opacity: pl, transform: `translateY(${(1 - pl) * 12}px)`}}>
+        MATE · DISEÑO PROPIO
+      </div>
+    </div>
+  );
+};
+
+export const Delante: React.FC = () => {
+  const t = useT();
+  return (
+    <>
+      <Pregunta t={t} at={0.05} fin={5.6} n="03" usuario="tere.delariva" enfAt={2.59}
+        antes="¿Tienen" enfasis="productos propios" despues="o trabajan para empresas?" />
+      <LlamadaMate t={t} at={10.9} fin={15.4} />
+    </>
+  );
+};

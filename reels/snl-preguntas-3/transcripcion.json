@@ -1,0 +1,47 @@
+[
+ {
+  "ini": 0.11,
+  "fin": 1.16,
+  "texto": "Acá Tere, pregunta:"
+ },
+ {
+  "ini": 2.37,
+  "fin": 3.4,
+  "texto": "¿Tienen productos propios"
+ },
+ {
+  "ini": 3.59,
+  "fin": 4.93,
+  "texto": "o trabajan para empresas?"
+ },
+ {
+  "ini": 5.69,
+  "fin": 8.28,
+  "texto": "En ese medio, no. Trabajamos para empresas."
+ },
+ {
+  "ini": 8.58,
+  "fin": 10.22,
+  "texto": "Cada tanto nos damos un berretín"
+ },
+ {
+  "ini": 10.81,
+  "fin": 13.86,
+  "texto": "y hacemos unos productos que son muy lindos, pero comercialmente somos un desastre."
+ },
+ {
+  "ini": 14.75,
+  "fin": 19.84,
+  "texto": "Pero se los vamos a mostrar algún día. Estamos armando eso, porque tenemos grandes productos que"
+ },
+ {
+  "ini": 20.41,
+  "fin": 21.42,
+  "texto": "se convirtieron en culto,"
+ },
+ {
+  "ini": 21.72,
+  "fin": 22.58,
+  "texto": "porque nunca los pudimos vender."
+ }
+]
