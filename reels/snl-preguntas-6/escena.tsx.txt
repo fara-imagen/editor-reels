@@ -1,0 +1,15 @@
+// Gráficos PROPIOS de este reel. Reel Snail · Preguntas (parte 6): pregunta 06 (walter_chilon).
+import React from 'react';
+import {useT} from './kit';
+import {Pregunta} from '../sistemas/snail/piezas';
+
+export const Detras: React.FC = () => null;
+
+export const Delante: React.FC = () => {
+  const t = useT();
+  return (
+    <Pregunta t={t} at={0.0} fin={8.95} n="06" usuario="walter_chilon" enfAt={5.6}
+      antes="¿Vendrías a explicarnos sobre tu trabajo en la" enfasis="UNLP"
+      despues="el próximo año, claro? ¡Saludos!" />
+  );
+};
