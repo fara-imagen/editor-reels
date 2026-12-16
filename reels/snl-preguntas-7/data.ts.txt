@@ -1,0 +1,37 @@
+// Datos de ESTE reel. Es el único archivo de datos que se edita por video (además de src/escena.tsx).
+import words from './words.json';
+import meta from './meta.json';
+export const FPS = meta.fps;
+export const DUR = meta.dur;
+export const W = 1080, H = 1920;
+export type Word = {w: string; s: number; e: number};
+export const WORDS = words as Word[];
+
+// Zooms de cámara (énfasis): en t pasa a escala s en d segundos (d=0: corte seco). ZOOM_OY = anclaje vertical (ojos).
+export const ZOOMS: {t: number; s: number; d: number}[] = [
+  {t: 0, s: 1.0, d: 0},
+];
+export const ZOOM_OY = 560;
+
+// Ventanas sin subtítulos (porque lo dice un gráfico) y ventanas con gráficos DETRÁS de la persona.
+export const NO_SUBS: [number, number][] = [];
+export const BEHIND: [number, number][] = [];
+
+// Efectos de sonido: t en segundos, f = nombre en public/sfx (sin extensión), v = volumen. Ver public/sfx/catalog.json.
+export const SFX: {t: number; f: string; v: number}[] = [
+  {t: 0.1, f: 'pop', v: 0.9},
+  {t: 3.16, f: 'swipe', v: 0.7},
+  {t: 5.8, f: 'whoosh_short_alt', v: 0.6},
+  {t: 8.1, f: 'swipe', v: 0.7},
+  {t: 9.95, f: 'pop', v: 0.7},
+  {t: 12.4, f: 'pop_alt', v: 0.7},
+  {t: 15.65, f: 'whoosh_short', v: 0.6},
+  {t: 16.65, f: 'whoosh_long', v: 0.8},
+];
+
+// Lista de animaciones del modo editor de la vista previa (nombre, inicio, fin).
+export const EVENTS: {n: string; a: number; b: number}[] = [
+  {n: 'Pregunta 07', a: 0, b: 6.4},
+  {n: 'Candidatura', a: 5.8, b: 16.2},
+  {n: 'Cierre', a: 16.4, b: 18.78},
+];

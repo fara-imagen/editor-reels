@@ -1,5 +1,7 @@
 // Piezas guardadas del sistema SNAIL (se repiten entre videos). Tiempos como parámetros (at, fin).
 import React from 'react';
+import {Img} from 'remotion';
+import {asset} from '../../src/assets';
 import {Anim, Palabras, prog} from '../../src/kit';
 import {TEMA} from '../../src/tema';
 import {SNAIL} from './tema';
@@ -54,3 +56,24 @@ export const Pregunta: React.FC<{t: number; at: number; fin: number; n: string; 
   </Anim>
 );
 
+
+// Cierre: logo de Snail (ícono SVG en public/logos/snail.svg) + nombre + descriptor, en la zona pecho.
+// Entra en `at`; si se pasa `fin`, sale ahí (si no, queda hasta el final del clip).
+export const Cierre: React.FC<{t: number; at: number; fin?: number}> = ({t, at, fin}) => {
+  const pl = prog(t, at + 0.15, 0.6);
+  return (
+    <Anim sp={{in: at, out: fin ?? 9999, dy: 70, s0: 0.96, oy: -30}} style={{left: 110, top: 1150, width: 860}}>
+      <div style={{...TEMA.tarjeta, padding: '40px 48px', display: 'flex', alignItems: 'center', gap: 40,
+        background: `radial-gradient(70% 90% at 0% 0%, rgba(86,148,170,0.35), transparent 70%), ${SNAIL.abismo}`}}>
+        <Img src={asset('logos/snail.svg')} style={{width: 170, height: 170, flex: 'none',
+          transform: `scale(${0.7 + 0.3 * pl}) rotate(${(1 - pl) * -8}deg)`, opacity: pl}} />
+        <div>
+          <div style={{fontWeight: 800, fontSize: 96, lineHeight: 1, letterSpacing: '-0.02em', color: SNAIL.caracol}}>
+            <Palabras t={t} at={at + 0.35} texto="Snail" />
+          </div>
+          <div style={{marginTop: 16}}><Etiqueta t={t} at={at + 0.6} texto="Diseño e ingeniería" color={SNAIL.bruma} /></div>
+        </div>
+      </div>
+    </Anim>
+  );
+};

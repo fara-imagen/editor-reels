@@ -1,0 +1,79 @@
+// Gráficos PROPIOS de este reel. Reel Snail · Preguntas (parte 7, final): pregunta 07 (orechiamiguel)
+// + chiste "candidatura" (urna, título que queda grande y se tacha) + cierre con logo.
+import React from 'react';
+import {useT, Anim, prog, lerp, EMOVE} from './kit';
+import {TEMA} from './tema';
+import {Pregunta, Etiqueta, Enfasis, Cierre} from '../sistemas/snail/piezas';
+import {SNAIL} from '../sistemas/snail/tema';
+
+export const Detras: React.FC = () => null;
+
+// Urna con sobres que caen por la ranura (uno por cada virtud que nombra).
+const Urna: React.FC<{t: number; caidas: number[]}> = ({t, caidas}) => (
+  <svg width={190} height={230} viewBox="0 0 190 230" style={{flex: 'none'}}>
+    {caidas.map((at, i) => {
+      const p = EMOVE(Math.min(1, Math.max(0, (t - at) / 0.6)));
+      const o = prog(t, at - 0.35, 0.3);
+      const y = lerp(4, 120, p);
+      return (
+        <g key={i} opacity={o} transform={`translate(${50 + i * 6} ${y}) rotate(${lerp(-8, 0, p)} 45 30)`}>
+          <rect width={90} height={58} rx={6} fill={SNAIL.caracol} />
+          <path d="M4 6 L45 34 L86 6" stroke={SNAIL.bruma} strokeWidth={3} fill="none" strokeLinejoin="round" />
+        </g>
+      );
+    })}
+    {/* frente de la urna (tapa los sobres que entran) */}
+    <rect x={10} y={96} width={170} height={128} rx={14} fill={SNAIL.petroleo} stroke={SNAIL.bruma} strokeWidth={3} />
+    <rect x={10} y={80} width={170} height={22} rx={8} fill={SNAIL.marino} stroke={SNAIL.bruma} strokeWidth={3} />
+    <rect x={50} y={88} width={90} height={6} rx={3} fill={SNAIL.abismo} />
+    <text x={95} y={172} textAnchor="middle" fontFamily={SNAIL.mono} fontWeight={500} fontSize={22} letterSpacing="3" fill={SNAIL.bruma}>VOTO</text>
+  </svg>
+);
+
+const Candidatura: React.FC<{t: number}> = ({t}) => {
+  const grande = EMOVE(Math.min(1, Math.max(0, (t - 6.76) / 0.6)));    // "grande": el título se agranda y no entra
+  const tacha = prog(t, 8.13, 0.45);                                    // "¡Nada!": se tacha
+  const sale = prog(t, 9.25, 0.35);
+  const v1 = prog(t, 9.65, 0.45), v2 = prog(t, 12.07, 0.45);
+  return (
+    <Anim sp={{in: 6.0, out: 15.7, dy: 70, s0: 0.96, oy: -30}} style={{left: 110, top: 1110, width: 860}}>
+      <div style={{...TEMA.tarjeta, padding: '34px 40px', display: 'flex', alignItems: 'center', gap: 34, overflow: 'hidden'}}>
+        <Urna t={t} caidas={[9.65, 12.07]} />
+        <div style={{flex: 1, position: 'relative', height: 230}}>
+          <Etiqueta t={t} at={6.15} texto="Candidato" color={SNAIL.bruma} />
+          {/* título que queda grande */}
+          <div style={{position: 'absolute', top: 62, left: 0, whiteSpace: 'nowrap', opacity: 1 - sale,
+            transformOrigin: '0 50%', transform: `scale(${lerp(1, 1.55, grande)})`}}>
+            <div style={{position: 'relative', display: 'inline-block', fontWeight: 800, fontSize: 50, lineHeight: 1.05, color: SNAIL.caracol,
+              opacity: prog(t, 6.2, 0.4) * lerp(1, 0.45, tacha)}}>
+              Ministro de<br />Industria
+            </div>
+            <svg width={340} height={120} style={{position: 'absolute', left: -6, top: -4}}>
+              <path d="M6 104 L300 12" stroke={SNAIL.caracol} strokeWidth={7} strokeLinecap="round"
+                strokeDasharray={310} strokeDashoffset={310 * (1 - tacha)} />
+            </svg>
+          </div>
+          {/* lo que sí */}
+          <div style={{position: 'absolute', top: 62, left: 0, fontWeight: 700, fontSize: 50, lineHeight: 1.25, color: SNAIL.caracol}}>
+            <div style={{opacity: v1, transform: `translateY(${(1 - v1) * 16}px)`}}>Voluntarioso</div>
+            <div style={{opacity: v2, transform: `translateY(${(1 - v2) * 16}px)`, whiteSpace: 'nowrap'}}>
+              Con <Enfasis t={t} at={12.17} tinta={SNAIL.caracol}>sentido común</Enfasis>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Anim>
+  );
+};
+
+export const Delante: React.FC = () => {
+  const t = useT();
+  return (
+    <>
+      <Pregunta t={t} at={0.15} fin={5.85} n="07" usuario="orechiamiguel" enfAt={3.18}
+        antes="¡Vamos, Nicolás! Futuro" enfasis="ministro de Industria," despues="alguien que sabe de esto." />
+      <Candidatura t={t} />
+      <Cierre t={t} at={16.7} />
+    </>
+  );
+};
