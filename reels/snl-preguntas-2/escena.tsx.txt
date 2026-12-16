@@ -1,0 +1,15 @@
+// Gráficos PROPIOS de este reel. Reel Snail · Preguntas (parte 2): pregunta 02 (comentario de valemki).
+import React from 'react';
+import {useT} from './kit';
+import {Pregunta} from '../sistemas/snail/piezas';
+
+export const Detras: React.FC = () => null;
+
+export const Delante: React.FC = () => {
+  const t = useT();
+  return (
+    <Pregunta t={t} at={0.55} fin={8.75} n="02" usuario="valemki" enfAt={3.46}
+      antes="Si somos una" enfasis="empresa chica,"
+      despues="¿también podríamos contratar sus servicios? ¿O trabajan solo con grandes cías?" />
+  );
+};
