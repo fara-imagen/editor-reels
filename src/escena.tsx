@@ -10,7 +10,7 @@ import {MINI} from './miniatura';
 const L = 180, TOP = 1110, AN = 720;
 const caja = (h: number): React.CSSProperties => ({...TEMA.tarjeta, position: 'absolute', inset: 0, height: h});
 const Card: React.FC<{sp: Spec; h: number; top?: number; children: React.ReactNode}> = ({sp, h, top = TOP, children}) => (
-  <Anim sp={{dy: 60, s0: 0.96, outDur: 0.3, ...sp}} style={{left: L, top, width: AN, height: h}}>
+  <Anim sp={{dy: 60, s0: 0.96, outDur: 0.45, ...sp}} style={{left: L, top, width: AN, height: h}}>
     <div style={caja(h)} />
     {children}
   </Anim>
@@ -43,7 +43,7 @@ const Frasco: React.FC<{color: string; s?: number}> = ({color, s = 1}) => (
 
 // 1) Gancho: el peor error
 const Gancho: React.FC<{t: number}> = ({t}) => (
-  <Card sp={{in: 0.3, out: 4.5}} h={230}>
+  <Card sp={{in: 0.3, out: 4.75}} h={230}>
     <div style={abs(48, 40, etiqueta)}>Fotografiar productos</div>
     <div style={abs(48, 100, txt(84, 700))}>El peor <Marcador t={t} at={1.35} size={84}>error</Marcador></div>
   </Card>
@@ -66,7 +66,7 @@ const Muestras: React.FC<{t: number; at: number; y: number; sel?: number; elegid
   </>
 );
 const Esencial: React.FC<{t: number}> = ({t}) => (
-  <Card sp={{in: 10.5, out: 13.75}} h={300}>
+  <Card sp={{in: 10.5, out: 13.9}} h={300}>
     <div style={abs(48, 36, etiqueta)}>Lo esencial en la foto</div>
     <Muestras t={t} at={11.2} y={96} />
     <div style={abs(48, 228, txt(48, 700))}><Marcador t={t} at={13.3} size={48}>El color</Marcador></div>
@@ -92,7 +92,7 @@ const Buscando: React.FC<{t: number}> = ({t}) => {
   const sel = lerp(pasos[i0], pasos[i1], EMOVE(k - i0));
   const elegida = prog(t, 16.85, 0.4);
   return (
-    <Card sp={{in: 14.1, out: 18.4}} h={300}>
+    <Card sp={{in: 14.1, out: 18.55}} h={300}>
       <div style={abs(48, 30, {display: 'flex', alignItems: 'center', gap: 18})}>
         <Reloj t={t} /><div style={etiqueta}>Horas buscando</div>
       </div>
@@ -108,7 +108,7 @@ const PonerFiltro: React.FC<{t: number}> = ({t}) => {
   const f = prog(t, 21.6, 0.35);
   const x = lerp(0, 1, f);
   return (
-    <Card sp={{in: 18.75, out: 22.45}} h={360}>
+    <Card sp={{in: 18.75, out: 22.6}} h={360}>
       <div style={abs(48, 36, {width: 230, height: 288, borderRadius: 18, background: C.crema150, overflow: 'hidden', ...ap(t, 18.85)})}>
         <svg width="230" height="288" viewBox="-115 -150 230 288"><Frasco color={mezcla(REAL, FILTRADO, f)} s={1.05} /></svg>
         <div style={{position: 'absolute', inset: 0, mixBlendMode: 'overlay', opacity: f * 0.8, background: 'linear-gradient(160deg, #12d6b0 0%, #ffd23f 100%)'}} />
@@ -133,7 +133,7 @@ const ImagenFiltrada: React.FC<{f: number}> = ({f}) => (f <= 0.001 ? null : (
 
 // 5) Mejor vs distinto
 const Distinto: React.FC<{t: number}> = ({t}) => (
-  <Card sp={{in: 22.8, out: 26.75}} h={360}>
+  <Card sp={{in: 22.8, out: 26.9}} h={360}>
     <svg width={AN} height={250} style={{position: 'absolute', top: 10}}>
       <g transform="translate(200 130)" opacity={prog(t, 23.0, 0.4)}><Frasco color={REAL} s={0.95} /></g>
       <g transform="translate(520 130)" opacity={prog(t, 23.25, 0.4)}><Frasco color={FILTRADO} s={0.95} /></g>
@@ -169,7 +169,7 @@ const Paquete: React.FC<{t: number}> = ({t}) => {
   );
 };
 const Viste: React.FC<{t: number}> = ({t}) => (
-  <Card sp={{in: 27.1, out: 30.7}} h={400} top={1080}>
+  <Card sp={{in: 27.1, out: 30.9}} h={400} top={1080}>
     <Telefono t={t} />
     <Paquete t={t} />
     <div style={abs(300, 150, {...txt(80, 700), ...ap(t, 29.6)})}>≠</div>
@@ -183,7 +183,7 @@ const MENSAJES = ['El color no es el mismo', 'No es lo que compré', 'Quiero dev
 const Reclamos: React.FC = () => (
   <>
     {MENSAJES.map((m, i) => (
-      <MotionBlur key={m} pose={(x) => poseOf({in: 31.1 + i * 0.4, out: 33.3, dx: 80, dy: 0, s0: 0.94, inDur: 0.45, outDur: 0.3}, x)}
+      <MotionBlur key={m} pose={(x) => poseOf({in: 31.1 + i * 0.4, out: 33.5, dx: 80, dy: 0, s0: 0.94, inDur: 0.45, outDur: 0.3}, x)}
         style={{left: 180 + (i % 2) * 60, top: 1120 + i * 112, width: 640, height: 92}}>
         <div style={{...TEMA.pastilla, position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 18, paddingLeft: 28}}>
           <div style={{width: 14, height: 14, borderRadius: 7, background: C.ambar}} />
@@ -208,7 +208,7 @@ const Regla: React.FC<{t: number; at: number; y: number; n: number; children: Re
   </div>
 );
 const Reglas: React.FC<{t: number}> = ({t}) => (
-  <Card sp={{in: 33.7, out: 43.95}} h={380} top={1090}>
+  <Card sp={{in: 33.7, out: 44.0}} h={380} top={1090}>
     <div style={abs(48, 34, etiqueta)}>Para que el color salga real</div>
     <Regla t={t} at={34.85} y={96} n={1}>
       <span style={{position: 'relative'}}>Filtros
@@ -222,7 +222,7 @@ const Reglas: React.FC<{t: number}> = ({t}) => (
 );
 // Miniatura del video pasado ("cómo iluminar"), arriba a la derecha de la tarjeta
 const Miniatura: React.FC = () => (
-  <MotionBlur pose={(x) => ({...poseOf({in: 38.3, out: 40.95, dx: 60, dy: 0, s0: 0.9, inDur: 0.5}, x), r: 4})}
+  <MotionBlur pose={(x) => ({...poseOf({in: 38.3, out: 41.7, dx: 60, dy: 0, s0: 0.9, inDur: 0.5}, x), r: 4})}
     style={{left: 740, top: 690, width: 200, height: 356}}>
     <div style={{position: 'absolute', inset: 0, borderRadius: 18, overflow: 'hidden', border: `4px solid ${C.crema}`, boxShadow: '0 12px 30px rgba(0,0,0,0.35)'}}>
       <img src={MINI} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
@@ -245,7 +245,7 @@ const Desliz: React.FC<{t: number; y: number; nombre: string; de: number; a: num
 const Ajustar: React.FC<{t: number}> = ({t}) => {
   const p = prog(t, 46.0, 0.8);
   return (
-    <Card sp={{in: 44.15, out: 46.95}} h={340}>
+    <Card sp={{in: 44.15, out: 48.6}} h={340}>
       <svg width={AN} height={190} style={{position: 'absolute', top: 6}}>
         <g opacity={prog(t, 44.3, 0.4)}>
           <rect x="150" y="30" width="190" height="130" rx="10" fill={C.esp850} stroke={C.crema} strokeWidth="5" />
@@ -285,7 +285,7 @@ export const Delante: React.FC = () => {
   return (
     <>
       <Gancho t={t} />
-      <Presentacion at={5.1} fin={9.9} />
+      <Presentacion at={5.1} fin={10.15} />
       <Esencial t={t} />
       <Buscando t={t} />
       <PonerFiltro t={t} />
