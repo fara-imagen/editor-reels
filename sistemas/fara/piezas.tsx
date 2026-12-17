@@ -5,7 +5,8 @@ import {Img, staticFile} from 'remotion';
 import {MotionBlur, poseOf, prog, lerp, useT, Spec} from '../../src/kit';
 import {C, TEMA, etiqueta} from './tema';
 
-const LOGO = () => staticFile('logos/fara.png');
+import {LOGO_FARA} from './logo';
+const LOGO = () => LOGO_FARA;
 
 // "Matías · Fotógrafo de productos para pymes" con logo. Dura de `at` a `fin` (≈2,7 s).
 export const Presentacion: React.FC<{at: number; fin: number; nombre?: string; rol?: React.ReactNode}> =

@@ -21,6 +21,9 @@ export const BEHIND: [number, number][] = [];
 export const SFX: {t: number; f: string; v: number}[] = [
 ];
 
+// Música de fondo (public/musica.mp3, suave bajo la voz): volumen en dB. Borrar la línea para no usar música.
+export const MUSICA_DB = -27;
+
 // Lista de animaciones del modo editor de la vista previa (nombre, inicio, fin).
 export const EVENTS: {n: string; a: number; b: number}[] = [
 ];
