@@ -4,7 +4,7 @@ import React from 'react';
 import {useT, Anim, MotionBlur, poseOf, Marcador, Trazo, prog, lerp, clamp, Spec} from './kit';
 import {TEMA} from './tema';
 import {C, etiqueta} from '../sistemas/fara/tema';
-import {Presentacion, Etiqueta, Halo} from '../sistemas/fara/piezas';
+import {Presentacion, Etiqueta} from '../sistemas/fara/piezas';
 
 const L = 180, TOP = 1110, AN = 720;
 const caja = (h: number): React.CSSProperties => ({...TEMA.tarjeta, position: 'absolute', inset: 0, height: h});
@@ -89,28 +89,37 @@ const Comparacion: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-// 3) Sol del mediodía DETRÁS de la cabeza (cae desde arriba)
+// 3) Sol del mediodía: entra desde arriba a la derecha y la imagen se quema y se calienta un poco
 const Sol: React.FC = () => {
   const t = useT();
   const pose = (x: number) => {
-    const p = prog(x, 18.45, 0.9), o = prog(x, 20.2, 0.45);
-    return {x: 0, y: lerp(-420, 0, p), s: 1, o: clamp(p * 2) * (1 - o)};
+    const p = prog(x, 18.4, 0.9), o = prog(x, 20.25, 0.4);
+    return {x: lerp(260, 0, p), y: lerp(-300, 0, p), s: 1, o: clamp(p * 2) * (1 - o)};
   };
-  const r = (t - 18.45) * 12;
+  const r = (t - 18.4) * 14;
   return (
-    <MotionBlur pose={pose} style={{left: 540 - 170, top: 175, width: 340, height: 340}}>
-      <svg width="340" height="340" viewBox="-170 -170 340 340">
-        <g transform={`rotate(${r})`} stroke={C.ambar300} strokeWidth="10" strokeLinecap="round">
+    <MotionBlur pose={pose} style={{left: 960 - 240, top: 250, width: 240, height: 240}}>
+      <svg width="240" height="240" viewBox="-120 -120 240 240">
+        <g transform={`rotate(${r})`} stroke={C.ambar300} strokeWidth="8" strokeLinecap="round">
           {Array.from({length: 12}, (_, i) => {
             const a = (i * Math.PI) / 6;
-            return <line key={i} x1={Math.cos(a) * 112} y1={Math.sin(a) * 112} x2={Math.cos(a) * 155} y2={Math.sin(a) * 155} />;
+            return <line key={i} x1={Math.cos(a) * 80} y1={Math.sin(a) * 80} x2={Math.cos(a) * 112} y2={Math.sin(a) * 112} />;
           })}
         </g>
-        <circle r="88" fill={C.ambar} />
+        <circle r="62" fill={C.ambar} />
       </svg>
     </MotionBlur>
   );
 };
+// Ajuste de imagen: calor (k) y exposición quemada (q), de 0 a 1. Va sobre el video y debajo de subtítulos y gráficos.
+const Ajuste: React.FC<{k: number; q: number}> = ({k, q}) => (k + q <= 0.001 ? null : (
+  <>
+    <div style={{position: 'absolute', inset: 0, background: '#FF9A3C', mixBlendMode: 'soft-light', opacity: 0.75 * k}} />
+    <div style={{position: 'absolute', inset: 0, background: '#E8A04A', mixBlendMode: 'multiply', opacity: 0.22 * k}} />
+    <div style={{position: 'absolute', inset: 0, mixBlendMode: 'screen', opacity: q,
+      background: 'radial-gradient(circle at 78% 18%, rgba(255,236,190,0.75) 0%, rgba(255,220,160,0.35) 45%, rgba(255,210,150,0.18) 100%)'}} />
+  </>
+));
 
 // 4) Lista: lo malo de la luz del techo
 const Fila: React.FC<{t: number; at: number; children: React.ReactNode; y: number}> = ({t, at, children, y}) => (
@@ -151,7 +160,7 @@ const Kelvin: React.FC<{t: number}> = ({t}) => {
 const Volumen: React.FC<{t: number}> = ({t}) => {
   const lado = prog(t, 31.4, 1.0);
   return (
-    <Card sp={{in: 28.4, out: 35.1}} h={360}>
+    <Card sp={{in: 28.4, out: 35.45}} h={360}>
       <svg width={AN} height={360} style={{position: 'absolute'}}>
         <defs>
           <radialGradient id="esf" cx="0.3" cy="0.4" r="0.85">
@@ -190,7 +199,7 @@ const Paso: React.FC<{t: number; at: number; y: number; children: React.ReactNod
   </div>
 );
 const Pasos: React.FC<{t: number}> = ({t}) => (
-  <Card sp={{in: 35.7, out: 43.55}} h={400} top={1080}>
+  <Card sp={{in: 35.7, out: 44.05}} h={400} top={1080}>
     <div style={{position: 'absolute', left: 48, top: 34, ...etiqueta}}>Para empezar</div>
     <Paso t={t} at={36.6} y={92}>Apagá la luz del techo</Paso>
     <Paso t={t} at={38.3} y={180}>Fondo blanco</Paso>
@@ -205,25 +214,25 @@ const Pasos: React.FC<{t: number}> = ({t}) => (
 const Difusor: React.FC<{t: number}> = ({t}) => {
   const panel = prog(t, 46.0, 0.5), suave = prog(t, 47.2, 0.7);
   return (
-    <Card sp={{in: 44.1, out: 48.0}} h={340}>
+    <Card sp={{in: 44.35, out: 48.3}} h={340}>
       <svg width={AN} height={340} style={{position: 'absolute'}}>
         <defs>
           <linearGradient id="fan" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor={C.crema} stopOpacity="0.55" /><stop offset="1" stopColor={C.crema} stopOpacity="0" />
           </linearGradient>
         </defs>
-        <g opacity={prog(t, 44.15, 0.4)}>
+        <g opacity={prog(t, 44.4, 0.4)}>
           <circle cx="90" cy="170" r="34" fill={C.crema} />
           <line x1="90" y1="110" x2="90" y2="130" stroke={C.crema} strokeWidth="5" />
         </g>
         {[130, 170, 210].map((y, i) => (
-          <Trazo key={i} t={t} at={44.3 + i * 0.08} dur={0.45} d={`M135 ${y} L${lerp(600, 330, panel)} ${y}`} largo={480} color={C.crema} ancho={4} />
+          <Trazo key={i} t={t} at={44.5 + i * 0.08} dur={0.45} d={`M135 ${y} L${lerp(600, 330, panel)} ${y}`} largo={480} color={C.crema} ancho={4} />
         ))}
         <g opacity={panel} transform={`translate(0 ${(1 - panel) * -30})`}>
           <rect x="336" y="60" width="18" height="220" rx="6" fill={C.crema300} opacity="0.85" />
         </g>
         <path d="M356 130 L560 60 L560 280 L356 210 Z" fill="url(#fan)" opacity={suave} />
-        <g transform="translate(600 170)" opacity={prog(t, 44.2, 0.4)}>
+        <g transform="translate(600 170)" opacity={prog(t, 44.45, 0.4)}>
           <rect x="-34" y="-50" width="68" height="100" rx="10" fill={C.crema300} />
         </g>
       </svg>
@@ -238,7 +247,7 @@ const Difusor: React.FC<{t: number}> = ({t}) => {
 const Rebote: React.FC<{t: number}> = ({t}) => {
   const hoja = prog(t, 53.6, 0.5), oscuro = prog(t, 54.8, 0.5), reb = prog(t, 56.7, 0.5);
   return (
-    <Card sp={{in: 52.8, out: 57.1}} h={340}>
+    <Card sp={{in: 52.8, out: 57.95}} h={340}>
       <svg width={AN} height={340} style={{position: 'absolute'}}>
         <defs>
           <linearGradient id="prod" x1="0" y1="0" x2="1" y2="0">
@@ -274,12 +283,17 @@ const Mandame: React.FC<{t: number}> = ({t}) => (
   </MotionBlur>
 );
 
-export const Detras: React.FC = () => (
-  <>
-    <Halo win={[17.0, 20.7]} y={330} />
-    <Sol />
-  </>
-);
+export const Detras: React.FC = () => {
+  const t = useT();
+  const sol = prog(t, 18.6, 0.8) * (1 - prog(t, 20.2, 0.45));
+  const kel = prog(t, 25.6, 0.9) * (1 - prog(t, 27.85, 0.35));
+  return (
+    <>
+      <Ajuste k={Math.max(sol * 0.8, kel)} q={sol * 0.6} />
+      <Sol />
+    </>
+  );
+};
 
 export const Delante: React.FC = () => {
   const t = useT();
@@ -294,7 +308,7 @@ export const Delante: React.FC = () => {
       <Volumen t={t} />
       <Pasos t={t} />
       <Difusor t={t} />
-      <Etiqueta at={48.6} fin={52.0} texto="Tip profesional" />
+      <Etiqueta at={48.7} fin={52.3} texto="Tip profesional" />
       <Rebote t={t} />
       <Mandame t={t} />
     </>
