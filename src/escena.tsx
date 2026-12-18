@@ -7,6 +7,7 @@ import {useT, Anim, Marcador, Trazo, prog, lerp, clamp, EMOVE, EIO, Spec} from '
 import {TEMA} from './tema';
 import {C, etiqueta} from '../sistemas/fara/tema';
 import {LOGO_FARA} from '../sistemas/fara/logo';
+import {PORTADA} from './portada';
 
 export const Detras: React.FC = () => null;
 
@@ -275,15 +276,10 @@ const Paso: React.FC<{a: number; b: number; n: number; titulo: string; tAt: numb
 
 // Paso 1 · Iluminá el fondo + miniatura del reel anterior (25.25 – 27.16)
 const Paso1: React.FC<{t: number}> = ({t}) => (
-  <Paso a={25.25} b={27.16} n={1} titulo="Iluminá el fondo" tAt={25.62} h={300}>
-    <div style={{position: 'absolute', right: 0, top: -140, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
+  <Paso a={25.25} b={27.16} n={1} titulo="Iluminá el fondo" tAt={25.62} h={350}>
+    <div style={{position: 'absolute', right: 0, top: -128, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
       <Pop t={t} at={26.0}>
-        <svg width="120" height="200" viewBox="0 0 120 200" style={{borderRadius: 14, boxShadow: '0 16px 30px rgba(0,0,0,0.4)'}}>
-          <defs><radialGradient id="luzF" cx="0.5" cy="0.35" r="0.6"><stop offset="0" stopColor="#FFE6B8" /><stop offset="1" stopColor={C.ambar700} /></radialGradient></defs>
-          <rect width="120" height="200" fill="url(#luzF)" />
-          <path d="M40 150 Q60 120 80 150 V200 H40 Z" fill={C.espresso} /><circle cx="60" cy="112" r="16" fill={C.espresso} />
-          <circle cx="60" cy="70" r="20" fill="rgba(26,20,16,0.55)" /><path d="M54 60 L70 70 L54 80 Z" fill={C.crema} />
-        </svg>
+        <Img src={PORTADA} style={{width: 140, height: 249, borderRadius: 14, display: 'block', boxShadow: '0 16px 30px rgba(0,0,0,0.45)', outline: '2px solid rgba(242,235,221,0.25)'}} />
       </Pop>
       <Eti t={t} at={26.3} size={18} color={C.ambar300}>Reel anterior</Eti>
     </div>
