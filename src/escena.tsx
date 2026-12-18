@@ -20,7 +20,8 @@ const Vela = () => <g {...st}><path d="M34 42 H66 V90 H34 Z M50 36 V42" /><path 
 const Mochila = () => <g {...st}><path d="M24 42 Q24 26 50 26 Q76 26 76 42 V90 H24 Z M40 26 Q40 13 50 13 Q60 13 60 26 M34 60 H66 V78 H34 Z" /></g>;
 const Taza = () => <g {...st}><path d="M20 34 H66 V72 Q66 86 52 86 H34 Q20 86 20 72 Z M66 44 Q84 44 84 57 Q84 70 66 70" /></g>;
 const Celu = () => <g {...st}><rect x="30" y="8" width="40" height="84" rx="9" /><path d="M44 18 H56" /></g>;
-const Mano = () => <g {...st}><path d="M28 92 V58 M76 92 V54 M28 58 V30 Q28 24 34 24 Q40 24 40 30 V52 M40 50 V20 Q40 14 46 14 Q52 14 52 20 V50 M52 50 V22 Q52 16 58 16 Q64 16 64 22 V52 M64 52 V34 Q64 28 70 28 Q76 28 76 34 V60 Q76 70 70 78 M28 58 L16 46 Q11 41 16 37 Q21 33 26 39 L28 42" /></g>;
+// Mano abierta (trazo tipo Lucide "hand", viewBox 24 escalado a 100).
+const Mano = () => <g {...st} strokeWidth={1.25} transform="scale(4.1667)"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></g>;
 const Cartera = () => <g {...st}><path d="M20 52 H80 L73 90 H27 Z M32 52 Q50 4 68 52" /><path d="M46 64 H54" stroke={C.ambar} /></g>;
 const Ico: React.FC<{size: number; children: React.ReactNode; style?: React.CSSProperties}> = ({size, children, style}) => (
   <svg width={size} height={size} viewBox="0 0 100 100" style={{overflow: 'visible', ...style}}>{children}</svg>
@@ -42,7 +43,7 @@ const Titulo: React.FC<{children: React.ReactNode; size?: number}> = ({children,
 const Compra: React.FC<{t: number}> = ({t}) => {
   const k = prog(t, 3.5, 0.45, EMOVE);
   return (
-    <Anim sp={sp(0.5, 3.75)} style={{left: L, top: TOP, width: Wd, height: 270}}>
+    <Anim sp={sp(0.5, 4.75)} style={{left: L, top: TOP, width: Wd, height: 270}}>
       <div style={{...card(270), display: 'flex', alignItems: 'center', gap: 34}}>
         <div style={{width: 190, height: 190, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
           <div style={{transform: `scale(${lerp(1, 0.32, k)}) translateY(${k * 120}px)`}}><Ico size={180}><Caja /></Ico></div>
@@ -66,7 +67,7 @@ const Compra: React.FC<{t: number}> = ({t}) => {
 const SinRef: React.FC<{t: number}> = ({t}) => {
   const q = prog(t, 5.55, 0.45);
   return (
-    <Anim sp={sp(4.25, 6.3)} style={{left: L, top: TOP, width: Wd, height: 270}}>
+    <Anim sp={sp(5.0, 6.3, {inDur: 0.45})} style={{left: L, top: TOP, width: Wd, height: 270}}>
       <div style={{...card(270), display: 'flex', alignItems: 'center', gap: 34}}>
         <svg width="200" height="200" viewBox="0 0 200 200">
           <path d="M10 46 V10 H46 M154 10 H190 V46 M190 154 V190 H154 M46 190 H10 V154" {...st} />
@@ -76,7 +77,7 @@ const SinRef: React.FC<{t: number}> = ({t}) => {
         </svg>
         <div>
           <div style={{...etiqueta, fontSize: 26}}>En la foto</div>
-          <Titulo><Palabras t={t} at={4.95} texto="Ninguna referencia" /></Titulo>
+          <Titulo><Palabras t={t} at={5.1} texto="Ninguna referencia" /></Titulo>
         </div>
       </div>
     </Anim>
@@ -107,7 +108,7 @@ const Tamanos: React.FC<{t: number}> = ({t}) => {
 
 // 4 · Reclamos: mensajes que se apilan.
 const Burbuja: React.FC<{at: number; y: number; x: number; texto: string; acento?: boolean}> = ({at, y, x, texto, acento}) => (
-  <Anim sp={sp(at, 18.05, {dy: 30, dx: 40, s0: 0.9, inDur: 0.45})} style={{left: x, top: y}}>
+  <Anim sp={sp(at, 19.2, {dy: 30, dx: 40, s0: 0.9, inDur: 0.45})} style={{left: x, top: y}}>
     <div style={{...TEMA.pastilla, borderRadius: 30, padding: '20px 32px', display: 'flex', alignItems: 'center', gap: 14,
       fontWeight: 600, fontSize: 40, color: C.espresso, whiteSpace: 'nowrap'}}>
       {acento && <div style={{width: 14, height: 14, borderRadius: 7, background: C.ambar}} />}{texto}
@@ -149,7 +150,7 @@ const Paso: React.FC<{a: number; b: number; n: number; titulo: React.ReactNode; 
 const UnaMano: React.FC<{t: number}> = ({t}) => {
   const c = prog(t, 28.3, 0.5);
   return (
-    <Paso a={20.9} b={28.9} n={1} titulo="Una mano"
+    <Paso a={20.9} b={29.95} n={1} titulo="Una mano"
       sub={<div style={{...etiqueta, fontSize: 24, color: C.ambar300, opacity: c}}>Todos sabemos cuánto mide</div>}>
       <div style={{position: 'relative'}}>
         <Pop t={t} at={21.9} size={190}><Mano /></Pop>
@@ -166,7 +167,7 @@ const UnaMano: React.FC<{t: number}> = ({t}) => {
 const Conocido: React.FC<{t: number}> = ({t}) => {
   const h1 = prog(t, 33.06, 0.3), h2 = prog(t, 33.69, 0.3);
   return (
-    <Paso a={29.45} b={33.95} n={2} titulo={<>Al lado de algo<br />conocido</>}>
+    <Paso a={30.25} b={33.95} n={2} titulo={<>Al lado de algo<br />conocido</>}>
       <div style={{textAlign: 'center'}}><Pop t={t} at={31.35} size={120} s={1 + 0.08 * h1 * (1 - h2)}><Taza /></Pop>
         <div style={{height: 6, borderRadius: 3, background: C.ambar, transform: `scaleX(${h1 * (1 - h2)})`, marginTop: 6}} /></div>
       <div style={{textAlign: 'center'}}><Pop t={t} at={31.75} size={120} s={1 + 0.08 * h2}><Celu /></Pop>

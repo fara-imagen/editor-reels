@@ -27,13 +27,13 @@ export const BEHIND: [number, number][] = [];
 // Efectos de sonido: t en segundos, f = nombre en public/sfx (sin extensión), v = volumen. Ver public/sfx/catalog.json.
 export const SFX: {t: number; f: string; v: number}[] = [
   {t: 0.55, f: 'whoosh_short', v: 0.8}, {t: 3.54, f: 'hit_soft', v: 0.9},
-  {t: 4.3, f: 'whoosh_short_alt', v: 0.8}, {t: 5.6, f: 'pop', v: 0.8},
+  {t: 5.0, f: 'whoosh_short_alt', v: 0.8}, {t: 5.75, f: 'pop', v: 0.8},
   {t: 6.96, f: 'pop', v: 0.7}, {t: 8.22, f: 'pop_alt', v: 0.7}, {t: 10.44, f: 'counter_roll', v: 0.7},
   {t: 13.35, f: 'swipe', v: 0.7},
   {t: 15.48, f: 'notif', v: 0.8}, {t: 17.7, f: 'notif', v: 0.7},
   {t: 19.77, f: 'stamp', v: 0.8},
   {t: 21.0, f: 'card_flip', v: 0.8}, {t: 28.4, f: 'chart_draw', v: 0.7},
-  {t: 29.5, f: 'card_flip', v: 0.8}, {t: 31.4, f: 'pop', v: 0.7}, {t: 33.06, f: 'pop_alt', v: 0.6},
+  {t: 30.3, f: 'card_flip', v: 0.8}, {t: 31.4, f: 'pop', v: 0.7}, {t: 33.06, f: 'pop_alt', v: 0.6},
   {t: 34.45, f: 'card_flip', v: 0.8}, {t: 36.42, f: 'pop', v: 0.7}, {t: 38.07, f: 'pop_alt', v: 0.7},
   {t: 39.7, f: 'whoosh_short', v: 0.8}, {t: 41.67, f: 'chart_draw', v: 0.7},
   {t: 43.41, f: 'tick', v: 0.8}, {t: 45.39, f: 'check_tick', v: 0.8},
@@ -45,13 +45,13 @@ export const MUSICA_DB = -27;
 
 // Lista de animaciones del modo editor de la vista previa (nombre, inicio, fin).
 export const EVENTS: {n: string; a: number; b: number}[] = [
-  {n: 'Compra que llega como llavero', a: 0.4, b: 4.1},
-  {n: 'Foto sin referencia', a: 4.2, b: 6.67},
+  {n: 'Compra que llega como llavero', a: 0.4, b: 5.1},
+  {n: 'Foto sin referencia', a: 5.0, b: 6.67},
   {n: 'Cubo, vela, mochila · 5 o 50 cm', a: 6.75, b: 14.85},
-  {n: 'Reclamos', a: 14.95, b: 18.45},
+  {n: 'Reclamos', a: 14.95, b: 19.5},
   {n: 'REFERENCIAS', a: 18.55, b: 20.85},
-  {n: '1 · Una mano', a: 20.85, b: 29.26},
-  {n: '2 · Al lado de algo conocido', a: 29.35, b: 34.27},
+  {n: '1 · Una mano', a: 20.85, b: 30.3},
+  {n: '2 · Al lado de algo conocido', a: 30.25, b: 34.27},
   {n: '3 · Donde se usa', a: 34.35, b: 39.47},
   {n: 'Poné cuánto mide', a: 39.55, b: 47.05},
   {n: 'Cierre: guardá este video', a: 47.1, b: 52.28},
