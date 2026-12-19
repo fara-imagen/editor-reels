@@ -102,8 +102,14 @@ const Foto: React.FC<FotoP> = ({w, h, recorte = 0, ruido = 0, texto = 0, gris = 
         )}
         {tipo === 'uso' && (
           <g>
-            <g transform="translate(6 10) scale(0.9)"><Taza vapor={1} /></g>
-            <path d="M84 125 L84 92 C84 84 76 80 70 82 L62 84" stroke={C.ambar300} strokeWidth="12" strokeLinecap="round" fill="none" />
+            {/* foto ambientada: la taza servida en una mesa, con plato, cuchara y galletita */}
+            <rect x="0" y="92" width="100" height="33" fill={C.ambar300} />
+            <rect x="0" y="92" width="100" height="2" fill={C.ambar700} opacity="0.5" />
+            <ellipse cx="44" cy="104" rx="30" ry="6" fill={C.crema} stroke={C.crema400} strokeWidth="1.2" />
+            <path d="M58 106 L80 100" stroke={C.esp500} strokeWidth="2.4" strokeLinecap="round" />
+            <ellipse cx="82" cy="99.5" rx="3.2" ry="2" fill={C.esp500} />
+            <circle cx="86" cy="114" r="7" fill={C.ambar700} /><circle cx="84" cy="112" r="1" fill={C.espresso} /><circle cx="88" cy="116" r="1" fill={C.espresso} />
+            <g transform="translate(-6 6) scale(1)"><Taza vapor={1} /></g>
           </g>
         )}
         {tipo === 'precio' && (
