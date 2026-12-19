@@ -1,7 +1,7 @@
 // Herramientas de animación reutilizables. Todo movimiento pasa por acá: ease in/out + motion blur.
 import React, {useId} from 'react';
 import {Easing, useCurrentFrame} from 'remotion';
-import {FPS} from './data';
+import {FPS, ZOOMS} from './data';
 import {TEMA} from './tema';
 import {isPreview} from './assets';
 
@@ -110,3 +110,13 @@ export const Trazo: React.FC<{t: number; at: number; dur?: number; d: string; la
     <path d={d} fill="none" stroke={color} strokeWidth={ancho} strokeLinecap="round" strokeLinejoin="round"
       strokeDasharray={largo} strokeDashoffset={largo * (1 - prog(t, at, dur))} />
   );
+
+// Escala de cámara en el instante t (la usa Reel.tsx y cualquier capa que tenga que seguir al zoom).
+export const scaleAt = (t: number) => {
+  let s = ZOOMS[0]?.s ?? 1;
+  for (const z of ZOOMS) {
+    if (t < z.t) break;
+    s = z.d === 0 ? z.s : lerp(s, z.s, EIO(Math.min(1, (t - z.t) / z.d)));
+  }
+  return s;
+};

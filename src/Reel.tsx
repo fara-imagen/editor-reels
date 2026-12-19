@@ -3,21 +3,13 @@
 import React from 'react';
 import {AbsoluteFill, OffthreadVideo, Html5Video, Html5Audio, useCurrentFrame} from 'remotion';
 import {FPS, ZOOMS, ZOOM_OY, NO_SUBS, BEHIND, WORDS} from './data';
-import {FONT, prog, lerp, EIO, inWin} from './kit';
+import {FONT, prog, inWin, scaleAt} from './kit';
 import {TEMA} from './tema';
 import {asset} from './assets';
 import {Detras, Delante} from './escena';
 
 export type ReelProps = {preview: boolean};
 
-const scaleAt = (t: number) => {
-  let s = ZOOMS[0]?.s ?? 1;
-  for (const z of ZOOMS) {
-    if (t < z.t) break;
-    s = z.d === 0 ? z.s : lerp(s, z.s, EIO(Math.min(1, (t - z.t) / z.d)));
-  }
-  return s;
-};
 
 const Plano: React.FC<{src: string; scale: number; preview: boolean; transparent?: boolean; opacity?: number}> =
   ({src, scale, preview, transparent, opacity = 1}) => (
