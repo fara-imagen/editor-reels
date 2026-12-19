@@ -19,7 +19,7 @@ export const ZOOMS: {t: number; s: number; d: number}[] = [
   {t: 34.23, s: 1.1, d: 0},
   {t: 39.21, s: 1.0, d: 0},
   {t: 43.94, s: 1.1, d: 0},
-  {t: 48.85, s: 1.0, d: 0}, {t: 51.9, s: 1.08, d: 0.8},
+  {t: 48.85, s: 1.0, d: 0},
 ];
 export const ZOOM_OY = 420;
 
@@ -34,9 +34,9 @@ export const SFX: {t: number; f: string; v: number}[] = [
   {t: 14.04, f: 'pop', v: 0.6}, {t: 14.94, f: 'pop_alt', v: 0.6}, {t: 17.49, f: 'cam_push', v: 0.5}, {t: 19.44, f: 'hit_soft', v: 0.6},
   {t: 20.88, f: 'freeze', v: 0.45}, {t: 23.67, f: 'glitch_short', v: 0.4}, {t: 25.2, f: 'chart_draw', v: 0.3}, {t: 26.28, f: 'sparkle', v: 0.5},
   {t: 26.85, f: 'whoosh_short_alt', v: 0.8}, {t: 27.39, f: 'stamp', v: 0.9}, {t: 30.4, f: 'counter_roll', v: 0.7},
-  {t: 32.5, f: 'whoosh_short', v: 0.7}, {t: 32.94, f: 'whoosh_rev', v: 0.5},
-  {t: 34.38, f: 'whoosh_short_alt', v: 0.8}, {t: 35.0, f: 'check_tick', v: 0.8}, {t: 38.52, f: 'check_tick', v: 0.8},
-  {t: 39.38, f: 'swipe', v: 0.8}, {t: 40.14, f: 'enfoque', v: 0.9}, {t: 43.11, f: 'ding', v: 0.5},
+  {t: 32.55, f: 'whoosh_short', v: 0.7}, {t: 33.39, f: 'pop', v: 0.6},
+  {t: 35.0, f: 'check_tick', v: 0.8}, {t: 38.52, f: 'check_tick', v: 0.8},
+  {t: 39.4, f: 'swipe', v: 0.8}, {t: 40.14, f: 'enfoque', v: 0.9}, {t: 43.11, f: 'ding', v: 0.5},
   {t: 44.1, f: 'whoosh_short', v: 0.8}, {t: 45.39, f: 'tick', v: 0.8}, {t: 45.6, f: 'check_tick', v: 0.8}, {t: 46.89, f: 'pop', v: 0.6},
   {t: 48.95, f: 'whoosh_long', v: 0.7}, {t: 50.04, f: 'pop', v: 0.6}, {t: 52.17, f: 'whoosh_short_alt', v: 0.8}, {t: 52.8, f: 'notif', v: 0.8},
 ];
@@ -49,8 +49,7 @@ export const EVENTS: {n: string; a: number; b: number}[] = [
   {n: 'Mano, bolsillo, comida, crema · capa fina', a: 10.9, b: 20.85},
   {n: 'Niebla a pantalla completa + halo', a: 20.85, b: 26.69},
   {n: 'Culpable · más caro', a: 26.8, b: 32.4},
-  {n: 'Se arregla gratis', a: 32.45, b: 34.23},
-  {n: 'Paño / papel higiénico', a: 34.3, b: 39.21},
+  {n: 'Se arregla fácil · paño / papel', a: 32.45, b: 39.21},
   {n: 'Limpieza antes / después', a: 39.21, b: 43.94},
   {n: 'Siempre antes de cada foto', a: 44.0, b: 48.85},
   {n: 'Cierre · mandáselo', a: 48.9, b: 53.787},

@@ -189,7 +189,7 @@ const Icono: React.FC<{tipo: 'mano' | 'bolsillo' | 'comida' | 'crema' | 'pano' |
 
 // ---------- Niebla a pantalla completa (debajo de subtítulos y gráficos) ----------
 const LAMPARA = {x: 965, y: 365};
-const WIPE = {a: 39.36, d: 1.05};
+const WIPE = {a: 39.4, d: 0.95};
 const nivelNiebla = (t: number) => {
   if (t < 20.85 || t >= WIPE.a + WIPE.d) return 0;
   if (t < 26.69) return prog(t, 20.88, 0.9);
@@ -204,9 +204,9 @@ export const Detras: React.FC = () => {
   const dist = t < 26.69 ? prog(t, 23.67, 0.7) : 0.35;
   const halo = t < 26.69 ? prog(t, 25.2, 1.1) : 0;
   const lx = 540 + (LAMPARA.x - 540) * s, ly = ZOOM_OY + (LAMPARA.y - ZOOM_OY) * s;
-  const x = lerp(-120, 1200, prog(t, WIPE.a, WIPE.d, EMOVE));
+  const x = lerp(-200, 1750, prog(t, WIPE.a, WIPE.d, EMOVE));
   const limpiando = t >= WIPE.a;
-  const mask = limpiando ? `linear-gradient(90deg, transparent ${x - 90}px, #000 ${x + 50}px)` : undefined;
+  const mask = limpiando ? `linear-gradient(105deg, transparent ${x - 60}px, #000 ${x + 60}px)` : undefined;
   const v = {width: '100%', height: '100%'};
   return (
     <div style={{position: 'absolute', inset: 0, opacity: k > 0 ? 1 : 0, WebkitMaskImage: mask, maskImage: mask}}>
@@ -393,36 +393,20 @@ const Culpa: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-// ---------- 6 · Se arregla gratis (32.5 – 33.92) ----------
-const Gratis: React.FC<{t: number}> = ({t}) => {
-  const baja = prog(t, 33.0, 0.55, EMOVE);
-  return (
-    <Anim sp={sp(32.5, 33.92, {inDur: 0.45})} style={{left: L + 60, top: Y(250), width: Wd - 120, height: 250}}>
-      <div style={{...card(250, '28px 40px'), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14}}>
-        <div style={{position: 'relative', fontWeight: 800, fontSize: 70, color: C.crema, fontVariantNumeric: 'tabular-nums', letterSpacing: '-0.02em'}}>
-          US$ {Math.round(lerp(1499, 0, baja)).toLocaleString('es-AR')}
-          <svg width="100%" height="40" viewBox="0 0 400 40" preserveAspectRatio="none" style={{position: 'absolute', left: 0, top: '38%', opacity: 1 - baja}}>
-            <Trazo t={t} at={32.85} dur={0.3} d="M-6 26 C120 18 260 22 406 12" largo={420} ancho={7} color={C.crema} />
-          </svg>
-        </div>
-        <div style={{display: 'flex', alignItems: 'center', gap: 4}}>
-          <Revela t={t} at={32.94} texto="Se arregla muy" size={42} weight={500} color={TEMA.textoSuave} />
-          <div style={{opacity: prog(t, 33.15, 0.25)}}>{t > 33.1 && <Marcador t={t} at={33.2} size={42} weight={800}>fácil</Marcador>}</div>
-        </div>
-      </div>
-    </Anim>
-  );
-};
-
-// ---------- 7 · Paño o papel (34.38 – 38.95) ----------
+// ---------- 6 · Se arregla fácil: paño o papel (32.55 – 38.9) ----------
 const Soluciones: React.FC<{t: number}> = ({t}) => {
   const rows: {ic: 'pano' | 'papel'; txt: string; sub: string; ic2?: 'anteojos'; at: number; chk: number; subAt: number}[] = [
     {ic: 'pano', txt: 'Paño de microfibra', sub: 'como el de los anteojos', ic2: 'anteojos', at: 34.38, chk: 35.0, subAt: 35.6},
     {ic: 'papel', txt: 'Papel higiénico', sub: 'si no tenés, también sirve', at: 37.3, chk: 38.52, subAt: 37.75},
   ];
   return (
-    <Anim sp={sp(34.38, 38.9)} style={{left: L, top: Y(380), width: Wd, height: 380}}>
-      <div style={{...card(380, '34px 40px'), display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 30}}>
+    <Anim sp={sp(32.55, 38.9)} style={{left: L, top: Y(470), width: Wd, height: 470}}>
+      <div style={{...card(470, '32px 40px'), display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 26}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 4}}>
+          <Revela t={t} at={32.75} texto="Se arregla muy" size={46} weight={700} />
+          <div style={{opacity: prog(t, 33.25, 0.25)}}>{t > 33.2 && <Marcador t={t} at={33.39} size={46} weight={800}>fácil</Marcador>}</div>
+        </div>
+        <div style={{height: 2, background: 'rgba(242,235,221,0.16)', transform: `scaleX(${prog(t, 33.9, 0.5)})`, transformOrigin: 'left'}} />
         {rows.map((r, i) => {
           const p = prog(t, r.at - 0.1, 0.55);
           return (
@@ -449,26 +433,13 @@ const Soluciones: React.FC<{t: number}> = ({t}) => {
 
 // ---------- 8 · Limpieza antes / después (39.21 – 43.9) ----------
 const Limpieza: React.FC<{t: number}> = ({t}) => {
-  const x = lerp(-120, 1200, prog(t, WIPE.a, WIPE.d, EMOVE));
-  const vis = t >= 39.21 && t < WIPE.a + WIPE.d + 0.5;
-  const fin = prog(t, WIPE.a + WIPE.d, 0.45);
-  const pill = (txt: string, o: number, left: number) => (
-    <div style={{position: 'absolute', left, top: 1150, padding: '12px 26px', borderRadius: 999, ...etiqueta, fontSize: 26, color: C.espresso,
-      background: 'rgba(242,235,221,0.92)', opacity: o, boxShadow: '0 10px 30px rgba(0,0,0,0.25)'}}>{txt}</div>
-  );
+  const vis = t >= WIPE.a && t < WIPE.a + WIPE.d + 0.1;
+  const g = lerp(-200, 1750, prog(t, WIPE.a, WIPE.d, EMOVE));
   return (
     <>
       {vis && (
-        <>
-          <div style={{position: 'absolute', left: x - 2, top: 0, width: 4, height: 1920, background: 'rgba(242,235,221,0.9)', opacity: 1 - fin,
-            boxShadow: '0 0 24px rgba(255,255,255,0.6)'}} />
-          <div style={{position: 'absolute', left: x - 38, top: 1252, width: 76, height: 76, borderRadius: 38, background: C.crema, opacity: 1 - fin,
-            display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 30px rgba(0,0,0,0.3)'}}>
-            <svg width="40" height="40" viewBox="0 0 24 24"><path d="M9 6 L3 12 L9 18 M15 6 L21 12 L15 18" fill="none" stroke={C.espresso} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </div>
-          {pill('Antes', clamp((x - 200) / 200) * (1 - fin) * prog(t, 39.25, 0.3) + (x < 200 ? prog(t, 39.25, 0.3) : 0) * (1 - fin), Math.min(820, Math.max(x + 40, 640)))}
-          {pill('Después', clamp((x - 360) / 150) * (1 - fin), Math.max(90, Math.min(x - 260, 300)))}
-        </>
+        <div style={{position: 'absolute', inset: 0, mixBlendMode: 'screen', pointerEvents: 'none',
+          background: `linear-gradient(105deg, transparent ${g - 170}px, rgba(255,255,255,0.32) ${g - 50}px, rgba(255,255,255,0.12) ${g + 10}px, transparent ${g + 60}px)`}} />
       )}
       <Anim sp={sp(40.86, 43.6)} style={{left: L, top: Y(230), width: Wd, height: 230}}>
         <div style={{...card(230, '30px 40px'), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14}}>
@@ -574,7 +545,6 @@ export const Delante: React.FC = () => {
       <Causas t={t} />
       <Sintomas t={t} />
       <Culpa t={t} />
-      <Gratis t={t} />
       <Soluciones t={t} />
       <Limpieza t={t} />
       <Siempre t={t} />
