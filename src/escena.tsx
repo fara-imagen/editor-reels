@@ -231,45 +231,61 @@ const Comparar: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-// ---------- 4 · Consejo: luz de lado (22.4 – 25.2) ----------
-const LuzLado: React.FC<{t: number}> = ({t}) => {
-  const on = prog(t, 24.3, 0.4);
-  const lado = prog(t, 24.5, 0.6);
-  const H = 360;
-  const bumps = [190, 290, 390, 490, 590];
+// ---------- 4 · Consejo: luz de lado (22.4 – 25.95) ----------
+// Un pedazo de cuero de cerca: con luz de frente se ve plano; la luz baja hasta quedar rasante desde la izquierda y
+// aparecen el grano, la costura y el logo grabado (iluminación SVG real: feDiffuseLighting sobre un mapa de alturas).
+const SW = 708, SH = 230;
+const Cuero: React.FC<{k: number}> = ({k}) => {
+  const el = lerp(78, 15, k), ss = lerp(0.2, 4.2, k);
   return (
-    <Anim sp={sp(22.4, 25.22)} style={{left: L, top: Y(H), width: Wd, height: H}}>
-      <div style={{...card(H, '28px 36px'), display: 'flex', flexDirection: 'column', gap: 10}}>
-        <div style={{display: 'flex', alignItems: 'baseline', gap: 18}}>
-          <Eti t={t} at={22.45}>Un consejo</Eti>
-        </div>
-        <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
+    <svg width={SW} height={SH} viewBox={`0 0 ${SW} ${SH}`} style={{position: 'absolute', inset: 0}}>
+      <defs>
+        <filter id="relieve" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.085" numOctaves="3" seed="7" result="n" />
+          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.38 0" result="grano" />
+          <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="grabado" />
+          <feComposite in="grabado" in2="grano" operator="arithmetic" k2="1" k3="1" result="alto" />
+          <feDiffuseLighting in="alto" surfaceScale={ss} diffuseConstant="1" lightingColor="#fff" result="luz">
+            <feDistantLight azimuth="180" elevation={el} />
+          </feDiffuseLighting>
+          <feComponentTransfer in="luz" result="luz2"><feFuncR type="linear" slope="1.3" intercept="0.2" /><feFuncG type="linear" slope="1.3" intercept="0.2" /><feFuncB type="linear" slope="1.3" intercept="0.2" /></feComponentTransfer>
+          <feFlood floodColor={C.ambar300} result="color" />
+          <feComposite in="color" in2="luz2" operator="arithmetic" k1="1" />
+        </filter>
+      </defs>
+      <g filter="url(#relieve)">
+        <rect width={SW} height={SH} fill="#fff" fillOpacity="0.004" />
+        <rect x="20" y="20" width={SW - 40} height={SH - 40} rx="18" fill="none" stroke="#fff" strokeWidth="5" strokeDasharray="14 10" strokeLinecap="round" />
+        <text x={SW / 2} y={SH / 2 + 36} textAnchor="middle" fontFamily="Archivo" fontWeight="900" fontSize="104" letterSpacing="10" fill="#fff">FÁRA</text>
+      </g>
+    </svg>
+  );
+};
+const LuzLado: React.FC<{t: number}> = ({t}) => {
+  const k = prog(t, 23.3, 1.75);           // la luz baja hasta quedar de costado
+  const cerca = prog(t, 23.3, 2.4);        // y nos acercamos al cuero
+  const H = 400;
+  return (
+    <Anim sp={sp(22.4, 25.95)} style={{left: L, top: Y(H), width: Wd, height: H}}>
+      <div style={{...card(H, '26px 36px'), display: 'flex', flexDirection: 'column', gap: 12}}>
+        <div style={{display: 'flex', alignItems: 'center', gap: 14, height: 62}}>
+          <div style={{position: 'absolute', opacity: 1 - prog(t, 24.2, 0.3)}}><Eti t={t} at={22.45}>Un consejo</Eti></div>
           <Revela t={t} at={24.39} texto="Poné la luz" size={48} weight={800} />
           <div style={{opacity: prog(t, 24.85, 0.3)}}><Marcador t={t} at={24.96} size={44} weight={800}>de lado</Marcador></div>
         </div>
-        <svg width="708" height="170" viewBox="0 0 708 170" style={{marginTop: 6}}>
-          <defs>
-            <linearGradient id="haz" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor={C.crema} stopOpacity="0.55" /><stop offset="1" stopColor={C.crema} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {/* lámpara: baja desde arriba (luz de frente) hasta el costado */}
-          <g transform="translate(40 110)" opacity={prog(t, 22.6, 0.4)}>
-            <path d="M-26 -18 L6 -10 L6 10 L-26 18 Z" fill={C.crema} />
-            <circle cx="10" cy="0" r={6 + 4 * on} fill={C.ambar300} opacity={0.4 + 0.6 * on} />
-            <path d="M12 -10 L700 -60 L700 60 L12 10 Z" fill="url(#haz)" opacity={on} />
-          </g>
-          {/* superficie con relieve */}
-          <path d="M60 150 H690" stroke={C.crema} strokeWidth="3" opacity="0.6" />
-          {bumps.map((x, i) => (
-            <g key={i}>
-              {/* sombra larga hacia la derecha cuando la luz está de lado */}
-              <path d={`M${x + 18} 150 L${x + 18 + 70 * lado} 150 L${x + 18} ${150 - 22}`} fill={C.espresso} opacity={0.9 * lado} />
-              <path d={`M${x - 22} 150 C${x - 22} 118 ${x + 22} 118 ${x + 22} 150 Z`} fill={C.esp500} />
-              <path d={`M${x - 22} 150 C${x - 22} 118 ${x} 118 ${x} 122`} stroke={C.crema} strokeWidth="4" fill="none" opacity={0.25 + 0.75 * lado * on} />
-            </g>
-          ))}
-        </svg>
+        <Pop t={t} at={22.5} from={0.85} style={{position: 'relative', width: SW, height: SH, borderRadius: 18, overflow: 'hidden'}}>
+          <div style={{position: 'absolute', inset: 0, transform: `scale(${lerp(1, 1.14, cerca)})`, transformOrigin: '50% 50%'}}><Cuero k={k} /></div>
+          {/* resplandor de la lámpara: arriba (de frente) y baja hasta el borde izquierdo */}
+          <div style={{position: 'absolute', inset: 0, mixBlendMode: 'screen', pointerEvents: 'none',
+            background: `radial-gradient(ellipse ${lerp(120, 60, k)}% ${lerp(60, 110, k)}% at ${lerp(50, -6, k)}% ${lerp(-30, 50, k)}%, rgba(255,236,205,${0.22 + 0.3 * k}) 0%, rgba(255,236,205,0) 70%)`}} />
+          {/* la lámpara */}
+          <div style={{position: 'absolute', left: lerp(SW / 2 - 30, -8, k), top: lerp(-40, SH / 2 - 30, k), width: 60, height: 60,
+            transform: `rotate(${lerp(90, 0, k)}deg)`, opacity: prog(t, 22.8, 0.4)}}>
+            <svg width="60" height="60" viewBox="0 0 60 60"><path d="M4 14 L34 22 L34 38 L4 46 Z" fill={C.crema} /><circle cx="40" cy="30" r="7" fill="#FFF3DA" /></svg>
+          </div>
+          <div style={{position: 'absolute', right: 16, bottom: 14, ...TEMA.pastilla, padding: '6px 16px', color: C.espresso, fontWeight: 700, fontSize: 22,
+            opacity: 1 - prog(t, 23.6, 0.3)}}>Luz de frente: plano</div>
+        </Pop>
       </div>
     </Anim>
   );
