@@ -13,3 +13,4 @@
 - Export se quedaba sin memoria (OOM) en la nube: CONC=1 bash scripts/exportar.sh (concurrencia 1 y caché de video de 512 MB).
 - Logo roto en la vista previa publicada: staticFile() no resuelve dentro del Artifact. Los logos van incrustados en base64 (sistemas/<nombre>/logo.ts).
 - Desfase audio/labios que crece en cada corte: con ffmpeg -ss/-to el video de cada tramo dura más que el audio y el concat los desalinea. Cortar a 30 fps con duración exacta en cuadros y el audio con apad+atrim a esa duración (ver reels/fondo-blanco/cortes.py).
+- Desenfocar toda la imagen: backdrop-filter deja bordes rotos/espejados; usar DESENFOQUE en src/data.ts (blur sobre la cámara en Reel.tsx).
