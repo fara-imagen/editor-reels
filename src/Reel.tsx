@@ -2,7 +2,7 @@
 // No hace falta tocarlo por video: lo propio de cada reel va en data.ts y escena.tsx.
 import React from 'react';
 import {AbsoluteFill, OffthreadVideo, Html5Video, Html5Audio, useCurrentFrame} from 'remotion';
-import {FPS, ZOOMS, ZOOM_OY, NO_SUBS, BEHIND, WORDS} from './data';
+import {FPS, ZOOMS, ZOOM_OY, NO_SUBS, BEHIND, WORDS, DESENFOQUE} from './data';
 import {FONT, prog, inWin, scaleAt} from './kit';
 import {TEMA} from './tema';
 import {asset} from './assets';
@@ -75,9 +75,17 @@ const Subtitulos: React.FC = () => {
   );
 };
 
+// Desenfoque de toda la imagen (ej. "no podés enfocar"): sube y baja en forma de campana en [a, b], hasta px.
+const Desenfocar: React.FC<{children: React.ReactNode}> = ({children}) => {
+  const t = useCurrentFrame() / FPS;
+  const d = DESENFOQUE.find((x) => t >= x.a && t < x.b);
+  const px = d ? Math.sin(Math.PI * (t - d.a) / (d.b - d.a)) * d.px : 0;
+  return <AbsoluteFill style={{filter: px > 0.05 ? `blur(${px.toFixed(2)}px)` : undefined, transform: px > 0.05 && d ? `scale(${1 + 0.04 * px / d.px})` : undefined}}>{children}</AbsoluteFill>;
+};
+
 export const Reel: React.FC<ReelProps> = ({preview}) => (
   <AbsoluteFill style={{backgroundColor: TEMA.fondo, fontFamily: FONT}}>
-    <Camara preview={preview} />
+    <Desenfocar><Camara preview={preview} /></Desenfocar>
     <Detras />
     <Persona preview={preview} />
     <Subtitulos />
