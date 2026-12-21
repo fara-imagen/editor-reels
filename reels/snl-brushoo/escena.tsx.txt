@@ -17,11 +17,10 @@ const T = (texto: string, x: number, y: number, tam: number, color: string, extr
 // ───────────── Chanchito (dibujado del producto real), viewBox 200 × 260 ─────────────
 const AMARILLO = ['#FFE04A', '#F7C800', '#C99A00'], ROSA = ['#FF86C2', '#F0479B', '#B42670'];
 const CUERPO = 'M100 14 C150 14 167 52 172 104 C179 176 174 238 100 238 C26 238 21 176 28 104 C33 52 50 14 100 14 Z';
-type ChP = {rosa?: number; abre?: number; triste?: boolean; dentro?: React.ReactNode};
-// abre 0→1: la tapa gira sobre la bisagra izquierda, como el real. `dentro` se dibuja entre el fondo y la tapa.
-const ChanchoG: React.FC<ChP> = ({rosa = 0, abre = 0, triste, dentro}) => {
+type ChP = {rosa?: number; triste?: boolean; detras?: React.ReactNode};
+// El producto real no se abre: el cepillo entra por atrás. `detras` se dibuja detrás del cuerpo.
+const ChanchoG: React.FC<ChP> = ({rosa = 0, triste, detras}) => {
   const id = 'ch' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const sx = Math.cos(abre * Math.PI * 0.72);
   const capa = (c: string[], o: number, k: string) => (
     <g opacity={o}>
       <defs><linearGradient id={id + k} x1="0" y1="0" x2="1" y2="0.6"><stop offset="0" stopColor={c[0]} /><stop offset="1" stopColor={c[1]} /></linearGradient></defs>
@@ -29,8 +28,7 @@ const ChanchoG: React.FC<ChP> = ({rosa = 0, abre = 0, triste, dentro}) => {
       <ellipse cx={24} cy={164} rx={16} ry={12} fill={c[1]} /><ellipse cx={176} cy={164} rx={16} ry={12} fill={c[1]} />
       <circle cx={68} cy={236} r={14} fill={c[1]} /><circle cx={132} cy={236} r={14} fill={c[1]} />
       <path d={CUERPO} fill={`url(#${id + k})`} />
-      {sx > 0 ? <>
-        <ellipse cx={74} cy={62} rx={20} ry={28} fill="#fff" opacity={0.22} transform="rotate(20 74 62)" />
+      <ellipse cx={74} cy={62} rx={20} ry={28} fill="#fff" opacity={0.22} transform="rotate(20 74 62)" />
         {triste ? <g stroke={SNAIL.petroleo} strokeWidth={5} strokeLinecap="round">
           <path d="M60 84 l14 14 M74 84 l-14 14 M126 84 l14 14 M140 84 l-14 14" />
         </g> : <><circle cx={67} cy={92} r={6} fill={SNAIL.petroleo} /><circle cx={133} cy={92} r={6} fill={SNAIL.petroleo} /></>}
@@ -38,20 +36,13 @@ const ChanchoG: React.FC<ChP> = ({rosa = 0, abre = 0, triste, dentro}) => {
         <ellipse cx={100} cy={120} rx={29} ry={20} fill={c[0]} />
         <ellipse cx={90} cy={120} rx={5} ry={7} fill={c[2]} /><ellipse cx={110} cy={120} rx={5} ry={7} fill={c[2]} />
         <path d={triste ? 'M86 158 Q100 146 114 158' : 'M86 152 Q100 162 114 152'} fill="none" stroke={c[2]} strokeWidth={5} strokeLinecap="round" />
-      </> : <path d={CUERPO} fill={c[2]} opacity={0.55} transform="translate(12 14) scale(0.88)" />}
     </g>
   );
   return (
     <g>
-      {abre > 0.01 && <>
-        <path d={CUERPO} fill={AMARILLO[1]} />
-        <path d={CUERPO} fill={AMARILLO[2]} transform="translate(12 14) scale(0.88)" />
-      </>}
-      {dentro}
-      <g transform={`translate(28 0) scale(${Math.abs(sx) < 0.03 ? 0.03 : sx} 1) translate(-28 0)`}>
-        {rosa < 1 && capa(AMARILLO, 1, 'a')}
-        {rosa > 0 && capa(ROSA, rosa, 'r')}
-      </g>
+      {detras}
+      {rosa < 1 && capa(AMARILLO, 1, 'a')}
+      {rosa > 0 && capa(ROSA, rosa, 'r')}
     </g>
   );
 };
@@ -116,7 +107,7 @@ const Ficha: React.FC<{t: number}> = ({t}) => {
 
 // ───────────── 3. Para qué sirve ─────────────
 const ParaQue: React.FC<{t: number}> = ({t}) => {
-  const abre = prog(t, 14.3, 0.6) * (1 - prog(t, 16.85, 0.4));
+  const enc = Math.sin(clamp((t - 16.45) / 0.35) * Math.PI); // el chanchito acusa recibo cuando el cepillo llega
   const y = lerp(420, 130, EMOVE(clamp((t - 15.65) / 0.95)));
   const tic = (at: number, txt: string) => {
     const p = prog(t, at, 0.35);
@@ -134,7 +125,9 @@ const ParaQue: React.FC<{t: number}> = ({t}) => {
     <Anim sp={{in: 12.95, out: 21.3, ...ENTRA}} style={CAJA}>
       <div style={{...TEMA.tarjeta, height: 390, position: 'relative', overflow: 'hidden'}}>
         <svg width={400} height={390} viewBox="-120 -20 400 390" style={{position: 'absolute', left: 0, top: 0}}>
-          <ChanchoG abre={abre} dentro={<g transform={`translate(100 ${y})`}><Cepillo largo={360} /></g>} />
+          <g transform={`translate(0 ${-10 * enc})`}>
+            <ChanchoG detras={<g transform={`translate(100 ${y})`}><Cepillo largo={360} /></g>} />
+          </g>
         </svg>
         <div style={{position: 'absolute', left: 430, top: 44}}>
           <Etiqueta t={t} at={13.1} texto="Para qué sirve" color={SNAIL.bruma} />
@@ -248,10 +241,10 @@ const Impuestos: React.FC<{t: number}> = ({t}) => {
   );
 };
 
-// ───────────── 7. Balanza: un chanchito = 13 cepillos ─────────────
+// ───────────── 7. Balanza: un chanchito = 3 cepillos ─────────────
 const Balanza: React.FC<{t: number}> = ({t}) => {
-  const n = Math.min(13, Math.max(0, Math.floor((t - 62.3) / 0.095) + 1)) * (t >= 62.3 ? 1 : 0);
-  const baja = prog(t, 61.0, 0.5), peso = EMOVE(clamp((t - 62.4) / 1.3));
+  const CAEN = [62.4, 62.75, 63.1], n = CAEN.filter((c) => t >= c).length;
+  const baja = prog(t, 61.0, 0.5), peso = CAEN.reduce((a, c) => a + prog(t, c + 0.12, 0.4) / 3, 0);
   const a = -13 * baja * (1 - peso) + Math.sin(Math.max(0, t - 63.6) * 9) * 1.6 * Math.exp(-Math.max(0, t - 63.6) * 3) * (t > 63.6 ? 1 : 0);
   const r = (a * Math.PI) / 180, R = 210, cx = 300, cy = 96;
   const A = [cx - R * Math.cos(r), cy - R * Math.sin(r)], B = [cx + R * Math.cos(r), cy + R * Math.sin(r)];
@@ -269,15 +262,15 @@ const Balanza: React.FC<{t: number}> = ({t}) => {
           <rect x={cx - 7} y={cy} width={14} height={260} fill={SNAIL.bruma} /><rect x={cx - 70} y={350} width={140} height={14} rx={7} fill={SNAIL.bruma} />
           {plato(A, <g transform="translate(-48 48) scale(0.48)"><ChanchoG /></g>)}
           {plato(B, Array.from({length: n}, (_, k) => {
-            const p = prog(t, 62.3 + k * 0.095, 0.2);
-            return <g key={k} transform={`translate(${-66 + k * 11} ${lerp(-10, 92, p)}) scale(0.42)`} opacity={clamp(p * 2)}><Cepillo largo={150} /></g>;
+            const p = prog(t, CAEN[k], 0.25);
+            return <g key={k} transform={`translate(${-44 + k * 44} ${lerp(-30, 82, p)}) scale(0.52)`} opacity={clamp(p * 2)}><Cepillo largo={130} /></g>;
           }))}
           <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} stroke={SNAIL.caracol} strokeWidth={12} strokeLinecap="round" /><circle cx={cx} cy={cy} r={16} fill={SNAIL.caracol} />
         </svg>
         <div style={{position: 'absolute', left: 634, top: 74, width: 210}}>
           <Etiqueta t={t} at={60.5} texto="Precio" color={SNAIL.bruma} />
           <div style={{marginTop: 24, fontWeight: 800, fontSize: 150, lineHeight: 0.95, letterSpacing: '-0.04em', fontVariantNumeric: 'tabular-nums',
-            color: SNAIL.caracol, opacity: prog(t, 62.25, 0.2)}}>{n}</div>
+            color: SNAIL.caracol, opacity: prog(t, 62.38, 0.2)}}>{n}</div>
           <div style={{fontWeight: 700, fontSize: 44, color: SNAIL.caracol, opacity: prog(t, 62.9, 0.3)}}>cepillos</div>
         </div>
       </div>
