@@ -1,0 +1,19 @@
+set -e
+cd /tmp/w
+# recorte 0.5 -> 113.72 (113,22 s) + cierre de 2,6 s: ultimo cuadro congelado. 30 fps exactos: 3397+78 cuadros = 3475
+D=$(python3 -c "print(3475/30)")
+[ -n "$SOLO_AUDIO" ] || ffmpeg -v error -y -ss 0.5 -i in.mp4 -an -vf "fps=30,scale=1080:1920:flags=lanczos,trim=end_frame=3397,tpad=stop_mode=clone:stop=78,setpts=PTS-STARTPTS" -frames:v 3475 -r 30 -c:v libx264 -preset veryfast -crf 14 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 v.mp4 &
+F="atrim=0:113.22,highpass=f=85,afftdn=nr=8:nf=-48:tn=1,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1.2:g=2,acompressor=threshold=-24dB:ratio=2.5:attack=12:release=180:makeup=1,afade=t=in:d=0.04,afade=t=out:st=113.1:d=0.12"
+ffmpeg -hide_banner -y -ss 0.5 -i in.mp4 -vn -af "$F,loudnorm=I=-15:TP=-1.5:LRA=9:print_format=json" -f null - 2> ln.txt
+A=$(python3 - <<'P'
+import re,json
+j=json.loads(re.findall(r'\{[^{}]*\}',open('/tmp/w/ln.txt').read())[-1])
+print(f"loudnorm=I=-15:TP=-1.5:LRA=9:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}")
+P
+)
+ffmpeg -v error -y -ss 0.5 -i in.mp4 -vn -af "$F,$A,aresample=48000,apad,atrim=0:$D" -c:a pcm_s16le a.wav
+wait
+ffmpeg -v error -y -i v.mp4 -i a.wav -c:v copy -c:a aac -b:a 256k cortado.mp4
+ffprobe -v error -show_entries stream=codec_type,duration,nb_frames,width,height -of csv cortado.mp4
+ffmpeg -hide_banner -i cortado.mp4 -vn -af ebur128=peak=true -f null - 2>&1 | tail -14 | grep -E 'I:|LRA:|Peak:'
+echo HECHO
