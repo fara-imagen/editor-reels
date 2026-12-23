@@ -2,6 +2,7 @@
 // No hace falta tocarlo por video: lo propio de cada reel va en data.ts y escena.tsx.
 import React from 'react';
 import {AbsoluteFill, OffthreadVideo, Html5Video, Html5Audio, useCurrentFrame} from 'remotion';
+import * as DATA from './data';
 import {FPS, ZOOMS, ZOOM_OY, NO_SUBS, BEHIND, WORDS} from './data';
 import {FONT, prog, lerp, EIO, inWin} from './kit';
 import {TEMA} from './tema';
@@ -71,8 +72,11 @@ const Subtitulos: React.FC = () => {
   const c = CHUNKS.find((x) => t >= x.s - 0.02 && t < x.e);
   if (!c || inWin(t, NO_SUBS) || inWin(c.s + 0.01, NO_SUBS)) return null;
   const S = TEMA.subs;
+  // Altura opcional por tramo (SUBS_Y en data.ts: [desde, hasta, top]); cambia solo entre grupos de palabras.
+  const alturas = (DATA as {SUBS_Y?: [number, number, number][]}).SUBS_Y ?? [];
+  const top = alturas.find(([a, b]) => c.s >= a && c.s < b)?.[2] ?? S.top;
   return (
-    <div style={{position: 'absolute', left: 120, right: 120, top: S.top, textAlign: 'center', fontFamily: FONT,
+    <div style={{position: 'absolute', left: 120, right: 120, top, textAlign: 'center', fontFamily: FONT,
       fontWeight: S.peso, fontSize: S.tam, lineHeight: 1.2, color: S.color, textShadow: S.sombra}}>
       {c.words.map((w, i) => {
         const p = prog(t, w.s - 0.04, 0.16);

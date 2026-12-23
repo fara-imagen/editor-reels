@@ -1,0 +1,14 @@
+set -e
+N=1704; T=1776; S0=0.3; D=$(python3 -c "print($T/30)")
+ffmpeg -v error -y -ss $S0 -i crudo.mp4 -an -vf "fps=30,scale=1080:1920:flags=lanczos,trim=end_frame=$N,tpad=stop_mode=clone:stop=72,setpts=PTS-STARTPTS" -frames:v $T -r 30 -c:v libx264 -preset veryfast -crf 14 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 v.mp4 &
+F="atrim=0:56.98,highpass=f=85,afftdn=nr=8:nf=-48:tn=1,equalizer=f=280:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1.2:g=2,acompressor=threshold=-24dB:ratio=2.5:attack=12:release=180:makeup=1,afade=t=in:d=0.04,afade=t=out:st=56.78:d=0.2"
+ffmpeg -hide_banner -y -ss $S0 -i crudo.mp4 -vn -af "$F,loudnorm=I=-15:TP=-1.5:LRA=9:print_format=json" -f null - 2> ln.txt
+A=$(python3 -c "
+import re,json
+j=json.loads(re.findall(r'\{[^{}]*\}',open('ln.txt').read())[-1])
+print(f\"loudnorm=I=-15:TP=-1.5:LRA=9:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}:offset={j['target_offset']}\")")
+ffmpeg -v error -y -ss $S0 -i crudo.mp4 -vn -af "$F,$A,aresample=48000,apad,atrim=0:$D" -c:a pcm_s16le a.wav
+wait
+ffmpeg -v error -y -i v.mp4 -i a.wav -map_metadata -1 -c:v copy -c:a aac -b:a 256k cortado.mp4
+ffprobe -v error -show_entries stream=codec_type,duration,nb_frames,width,height -of csv cortado.mp4
+ffmpeg -hide_banner -i cortado.mp4 -vn -af ebur128=peak=true -f null - 2>&1 | tail -14 | grep -E 'I:|LRA:|Peak:'

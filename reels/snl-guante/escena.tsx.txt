@@ -1,0 +1,192 @@
+// SNL · Molde piloto del guante. Pocos motions: texturas, ensayo de impacto, Octafonic, 2026 → 2027 y cierre.
+import React from 'react';
+import {useT, Anim, MotionBlur, Palabras, prog, clamp, lerp, Pose} from './kit';
+import {TEMA} from './tema';
+import {SNAIL} from '../sistemas/snail/tema';
+import {Etiqueta, Cierre} from '../sistemas/snail/piezas';
+
+export const Detras: React.FC = () => null;
+
+const NARANJA = '#F47B3C'; // color real de las protecciones del guante
+const NARANJA_OSC = '#C9541C';
+const mono: React.CSSProperties = {fontFamily: SNAIL.mono, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase'};
+
+// ---------- 1. Cuatro texturas copiadas del molde ----------
+const hex = (cx: number, cy: number, r: number) =>
+  Array.from({length: 6}, (_, i) => `${(cx + r * Math.cos((Math.PI / 3) * i + Math.PI / 6)).toFixed(1)},${(cy + r * Math.sin((Math.PI / 3) * i + Math.PI / 6)).toFixed(1)}`).join(' ');
+const TEX: {n: string; dib: React.ReactNode}[] = [
+  {n: 'Panal', dib: [0, 1, 2, 3, 4].flatMap((f) => [0, 1, 2, 3, 4].map((c) =>
+    <polygon key={`${f}-${c}`} points={hex(8 + c * 38 + (f % 2) * 19, 12 + f * 33, 18)} fill={NARANJA_OSC} />))},
+  {n: 'Puntos', dib: [0, 1, 2, 3, 4, 5].flatMap((f) => [0, 1, 2, 3, 4, 5].map((c) =>
+    <circle key={`${f}-${c}`} cx={14 + c * 28 + (f % 2) * 14} cy={16 + f * 26} r={Math.max(2.5, 10 - f * 1.4)} fill={NARANJA_OSC} />))},
+  {n: 'Barras', dib: [0, 1, 2, 3].map((f) => <rect key={f} x={18} y={12 + f * 37} width={124} height={25} rx={6} fill={NARANJA_OSC} />)},
+  {n: 'Flechas', dib: [0, 1, 2, 3].map((f) =>
+    <path key={f} d={`M24 ${46 + f * 34} L80 ${18 + f * 34} L136 ${46 + f * 34}`} fill="none" stroke={NARANJA_OSC} strokeWidth={13} strokeLinejoin="round" strokeLinecap="round" />)},
+];
+const Texturas: React.FC<{t: number}> = ({t}) => (
+  <Anim sp={{in: 12.1, out: 15.35, dy: 90, oy: 60, outDur: 0.45}} style={{left: 90, top: 1160, width: 860}}>
+    <div style={{...TEMA.tarjeta, padding: '30px 34px 28px'}}>
+      <Etiqueta t={t} at={12.35} texto="Un molde, varias pruebas" color={SNAIL.bruma} />
+      <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 22}}>
+        {TEX.map((x, i) => {
+          const p = prog(t, 12.6 + i * 0.22, 0.5);
+          return (
+            <div key={x.n} style={{width: 176, textAlign: 'center', opacity: clamp(p * 1.6), transform: `translateY(${(1 - p) * 40}px) scale(${lerp(0.85, 1, p)})`}}>
+              <svg viewBox="0 0 160 160" width={176} height={176} style={{display: 'block', borderRadius: 26, background: NARANJA}}>{x.dib}</svg>
+              <div style={{marginTop: 12, fontSize: 34, fontWeight: 600, color: SNAIL.caracol}}>{x.n}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </Anim>
+);
+
+// ---------- 2. Ensayo: bola desde 2 m sobre el nudillo ----------
+const CAE = 24.35, GOLPE = 24.99; // 2 m de caída libre = 0,64 s reales
+const APEX = 440, DX = 116, X0 = 176; // cuatro nudillos
+const domos = (dy: number, alto: number) => {
+  let d = `M${X0} ${APEX + 62 + dy}`;
+  for (let i = 0; i < 4; i++) d += ` Q${X0 + DX * i + DX / 2} ${APEX - alto + dy} ${X0 + DX * (i + 1)} ${APEX + 62 + dy}`;
+  return d;
+};
+const Ensayo: React.FC<{t: number}> = ({t}) => {
+  const xB = X0 + DX * 1.5;
+  const caida = clamp((t - CAE) / (GOLPE - CAE));
+  const yTop = 128, yHit = APEX - 34;
+  let yB = lerp(yTop, yHit, caida * caida);
+  if (t > GOLPE) { const r = clamp((t - GOLPE) / 0.7); yB = yHit - 70 * 4 * r * (1 - r); }
+  const pb = prog(t, 22.0, 0.45);
+  const regla = prog(t, 23.55, 0.6);
+  const dt = t - GOLPE;
+  const aplasta = dt > 0 ? 16 * Math.exp(-dt * 5) * Math.cos(dt * 16) : 0;
+  const mano = prog(t, 20.2, 0.7);
+  const med = prog(t, 25.3, 0.5);
+  // La aguja busca y termina en duda: el dato no se dice en el video.
+  const nivel = clamp(0.5 + 0.42 * Math.sin((t - 25.4) * 6.5) * Math.exp(-Math.max(0, t - 25.4) * 0.9));
+  const duda = prog(t, 26.75, 0.45);
+  return (
+    <Anim sp={{in: 19.7, out: 27.95, inDur: 0.7, dy: -80, oy: -60, outDur: 0.45}} style={{left: 90, top: 262, width: 860}}>
+      <div style={{...TEMA.tarjeta, background: 'rgba(2,31,45,0.96)', height: 670, position: 'relative', overflow: 'hidden'}}>
+        <div style={{position: 'absolute', left: 40, top: 34}}><Etiqueta t={t} at={20.0} texto="Ensayo de impacto" color={SNAIL.bruma} /></div>
+        <svg viewBox="0 0 860 670" width={860} height={670} style={{position: 'absolute', left: 0, top: 0}}>
+          <defs>
+            <radialGradient id="acero" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#fff" /><stop offset="0.45" stopColor="#B9C6CB" /><stop offset="1" stopColor="#51666F" /></radialGradient>
+            <clipPath id="manoClip"><path d={`${domos(24, 60)} L${X0 + DX * 4} 670 L${X0} 670 Z`} /></clipPath>
+          </defs>
+          {/* regla de 2 metros */}
+          <g opacity={clamp(regla * 2)}>
+            <line x1={104} x2={104} y1={APEX} y2={lerp(APEX, yTop, regla)} stroke={SNAIL.bruma} strokeWidth={5} strokeLinecap="round" />
+            {[0, 1, 2, 3, 4].map((i) => {
+              const y = lerp(APEX, yTop, i / 4);
+              return <line key={i} x1={104} x2={i % 2 ? 122 : 134} y1={y} y2={y} stroke={SNAIL.bruma} strokeWidth={5} strokeLinecap="round" opacity={regla > i / 4 - 0.02 ? 1 : 0} />;
+            })}
+          </g>
+          {/* mano, tela y protección en corte */}
+          <g opacity={mano} transform={`translate(0 ${(1 - mano) * 60})`}>
+            <path d={`${domos(24, 60)} L${X0 + DX * 4} 670 L${X0} 670 Z`} fill={SNAIL.azul} />
+            {[1, 2, 3].map((i) => <line key={i} x1={X0 + DX * i} x2={X0 + DX * i} y1={APEX + 96} y2={570} stroke={SNAIL.abismo} strokeWidth={7} strokeLinecap="round" opacity={0.55} />)}
+            {dt > 0 && <g clipPath="url(#manoClip)">
+              {[0, 1, 2].map((i) => {
+                const q = clamp((dt - 0.12 - i * 0.28) / 1.5);
+                return q > 0 && q < 1 ? <circle key={i} cx={xB} cy={APEX + 10} r={30 + q * 230} fill="none" stroke={NARANJA} strokeWidth={lerp(16, 3, q)} opacity={(1 - q) * 0.9} /> : null;
+              })}
+            </g>}
+            <g transform={`translate(0 ${aplasta})`}>
+              <path d={domos(12, 60)} fill="none" stroke="#11181C" strokeWidth={20} strokeLinejoin="round" />
+              <path d={domos(-8, 60)} fill="none" stroke={NARANJA} strokeWidth={30} strokeLinejoin="round" strokeLinecap="round" />
+              {[0, 1, 2, 3].flatMap((k) => [-2, -1, 0, 1, 2].map((j) => {
+                const u = 0.5 + j * 0.11, x = X0 + DX * (k + u);
+                const y = (1 - u) ** 2 * (APEX + 54) + 2 * u * (1 - u) * (APEX - 68) + u * u * (APEX + 54);
+                return <circle key={`${k}${j}`} cx={x} cy={y} r={5} fill={NARANJA_OSC} />;
+              }))}
+            </g>
+          </g>
+          {/* bola */}
+          {pb > 0 && <g opacity={clamp(pb * 1.6)}>
+            {caida > 0.25 && caida < 1 && <line x1={xB} x2={xB} y1={yB - 40 - caida * 90} y2={yB - 20} stroke={SNAIL.bruma} strokeWidth={34} strokeLinecap="round" opacity={0.22} />}
+            <circle cx={xB} cy={yB} r={34 * lerp(0.4, 1, pb)} fill="url(#acero)" />
+          </g>}
+          {/* medidor */}
+          <g opacity={med} transform={`translate(${(1 - med) * 30} 0)`}>
+            {Array.from({length: 10}, (_, i) => (
+              <rect key={i} x={716} y={548 - i * 34} width={74} height={24} rx={6}
+                fill={i / 10 < nivel ? (i > 6 ? NARANJA : SNAIL.brillo) : 'rgba(204,216,216,0.14)'} opacity={1 - duda * 0.65} />
+            ))}
+          </g>
+        </svg>
+        <div style={{position: 'absolute', left: X0, width: DX * 4, top: 598, textAlign: 'center', ...mono, fontSize: 27, color: SNAIL.caracol, opacity: prog(t, 20.7, 0.5)}}>Nudillos</div>
+        <div style={{position: 'absolute', left: X0, width: DX * 4, top: 338, textAlign: 'center', ...mono, fontSize: 27, color: NARANJA, opacity: prog(t, 20.9, 0.5) * (1 - prog(t, 23.9, 0.35))}}>Protección</div>
+        <div style={{position: 'absolute', left: 146, top: 100, fontSize: 54, fontWeight: 800, color: SNAIL.caracol, opacity: prog(t, 23.85, 0.4)}}>2 m</div>
+        <div style={{position: 'absolute', left: 693, top: 330, width: 120, textAlign: 'center', fontSize: 150, lineHeight: 1, fontWeight: 800, color: SNAIL.caracol,
+          opacity: duda, transform: `scale(${lerp(0.5, 1, duda)})`, textShadow: '0 4px 24px rgba(2,31,45,0.9)'}}>?</div>
+        <div style={{position: 'absolute', left: 650, top: 588, width: 206, textAlign: 'center', fontSize: 28, lineHeight: 1.12, fontWeight: 600, color: SNAIL.bruma, opacity: med}}>energía que llega al nudillo</div>
+      </div>
+    </Anim>
+  );
+};
+
+// ---------- 3. Octafonic ----------
+const Octafonic: React.FC<{t: number}> = ({t}) => (
+  <Anim sp={{in: 37.0, out: 40.85, dy: 90, oy: 60, outDur: 0.45}} style={{left: 90, top: 1170, width: 860}}>
+    <div style={{...TEMA.tarjeta, padding: 30, display: 'flex', alignItems: 'center', gap: 34}}>
+      <div style={{width: 210, height: 210, flex: 'none', borderRadius: 18, background: '#F2451C', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 12, paddingBottom: 34, boxSizing: 'border-box'}}>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} style={{width: 20, borderRadius: 6, background: SNAIL.caracol,
+            height: 24 + 105 * Math.abs(Math.sin(t * (3.1 + i * 0.7) + i * 1.3)) * prog(t, 37.4, 0.5)}} />
+        ))}
+      </div>
+      <div style={{flex: 1}}>
+        <div style={{fontSize: 72, lineHeight: 1, fontWeight: 800, letterSpacing: '-0.02em', color: SNAIL.caracol}}><Palabras t={t} at={37.3} texto="Octafonic" /></div>
+        <div style={{...mono, fontSize: 25, marginTop: 14, color: SNAIL.bruma, opacity: prog(t, 37.6, 0.5)}}>Suena en la remera</div>
+        <div style={{height: 8, borderRadius: 8, marginTop: 24, background: 'rgba(204,216,216,0.2)'}}>
+          <div style={{height: 8, borderRadius: 8, width: `${clamp((t - 37.4) / 3.9) * 100}%`, background: SNAIL.brillo}} />
+        </div>
+        <div style={{marginTop: 22, fontSize: 33, fontWeight: 600, color: SNAIL.caracol, opacity: prog(t, 38.4, 0.5)}}>Publicidad no paga (todavía)</div>
+      </div>
+    </div>
+  </Anim>
+);
+
+// ---------- 4. 2026 se rompe con el puño ----------
+const ROMPE = 51.68;
+const Cartel: React.FC<{n: string; claro?: boolean}> = ({n, claro}) => (
+  <div style={{width: 600, height: 230, borderRadius: 22, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    background: claro ? SNAIL.caracol : SNAIL.marino, color: claro ? SNAIL.petroleo : SNAIL.caracol,
+    fontSize: 200, lineHeight: 1, fontWeight: 800, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums'}}>{n}</div>
+);
+// Esquirlas en % del cartel; todas nacen del punto donde pega el guante.
+const C = [38, 55];
+const BORDE = [[0, 0], [28, 0], [55, 0], [80, 0], [100, 0], [100, 45], [100, 100], [70, 100], [42, 100], [16, 100], [0, 100], [0, 50]];
+const ESQ = BORDE.map((a, i) => ({a, b: BORDE[(i + 1) % BORDE.length]}));
+const Anio: React.FC<{t: number}> = ({t}) => (
+  <>
+    {t < ROMPE && <Anim sp={{in: 48.0, out: 99, dy: 90, s0: 0.92}} style={{left: 220, top: 1150}}><Cartel n="2026" claro /></Anim>}
+    {t >= ROMPE && t < ROMPE + 1.2 && ESQ.map(({a, b}, i) => {
+      const mx = (a[0] + b[0] + C[0]) / 3 - C[0], my = (a[1] + b[1] + C[1]) / 3 - C[1];
+      const pose = (u: number): Pose => {
+        const d = Math.max(0, u - ROMPE), k = 1 - Math.exp(-d * 5);
+        return {x: mx * 13 * k, y: my * 5 * k - 160 * k + 900 * d * d, s: 1, r: (i % 2 ? 1 : -1) * (30 + i * 9) * k, o: 1 - clamp((d - 0.6) / 0.5)};
+      };
+      return (
+        <MotionBlur key={i} pose={pose} style={{left: 220, top: 1150, transformOrigin: `${mx + C[0]}% ${my + C[1]}%`}}>
+          <div style={{clipPath: `polygon(${C[0]}% ${C[1]}%, ${a[0]}% ${a[1]}%, ${b[0]}% ${b[1]}%)`}}><Cartel n="2026" claro /></div>
+        </MotionBlur>
+      );
+    })}
+    <Anim sp={{in: ROMPE + 0.4, out: 54.1, dy: 0, s0: 0.6, oy: 60, outDur: 0.45}} style={{left: 220, top: 1240}}><Cartel n="2027" /></Anim>
+  </>
+);
+
+export const Delante: React.FC = () => {
+  const t = useT();
+  return (
+    <>
+      <Texturas t={t} />
+      <Ensayo t={t} />
+      <Octafonic t={t} />
+      <Anio t={t} />
+      <Cierre t={t} at={56.9} />
+    </>
+  );
+};
