@@ -12,3 +12,18 @@ wait
 ffmpeg -v error -y -i v.mp4 -i a.wav -map_metadata -1 -c:v copy -c:a aac -b:a 256k cortado.mp4
 ffprobe -v error -show_entries stream=codec_type,duration,nb_frames,width,height -of csv cortado.mp4
 ffmpeg -hide_banner -i cortado.mp4 -vn -af ebur128=peak=true -f null - 2>&1 | tail -14 | grep -E 'I:|LRA:|Peak:'
+# Video HDR (HLG, iPhone): pasarlo a SDR con tone mapping; si no, los colores salen lavados.
+set -e
+N=3246; T=3348; S0=2.6; K=4; C=$(( (N+K-1)/K ))
+VF="scale=1080:1920:flags=lanczos,zscale=tin=arib-std-b67:min=bt2020nc:pin=bt2020:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=reinhard:param=0.6:desat=0,zscale=t=bt709:m=bt709:r=tv,eq=saturation=0.94,format=yuv420p"
+for k in 0 1 2 3; do
+  n=$C; [ $k = 3 ] && n=$((N-3*C)); X=""; [ $k = 3 ] && X=",tpad=stop_mode=clone:stop=$((T-N))" && m=$((n+T-N)) || m=$n
+  ss=$(python3 -c "print(round($S0+$k*$C/30,5))")
+  ffmpeg -v error -y -ss $ss -i ../crudo/v.mp4 -an -vf "fps=30,trim=end_frame=$n,$VF$X,setpts=N/30/TB" -frames:v $m -r 30 -c:v libx264 -preset veryfast -crf 14 -threads 2 -colorspace bt709 -color_primaries bt709 -color_trc bt709 seg$k.mp4 &
+done; wait
+printf "file 'seg%d.mp4'\n" 0 1 2 3 > segs.txt
+# voz: de corrido hasta "año" y, sobre el cierre, "Que anden muy bien"
+ffmpeg -v error -y -i cortado.mp4 -filter_complex "[0:a]asplit=2[a][b];[a]atrim=0:108.4,afade=t=out:st=108.3:d=0.1,apad,atrim=0:111.6[x];[b]atrim=109.15:110.0,asetpts=PTS-STARTPTS,afade=t=in:d=0.04,afade=t=out:st=0.75:d=0.1,adelay=108550|108550[y];[x][y]amix=inputs=2:normalize=0:duration=first[o]" -map "[o]" -c:a pcm_s16le b.wav
+ffmpeg -v error -y -f concat -i segs.txt -i b.wav -map_metadata -1 -c:v copy -c:a aac -b:a 256k -movflags +faststart cortado2.mp4
+ffprobe -v error -show_entries stream=codec_type,duration,nb_frames -of csv cortado2.mp4
+cp cortado2.mp4 ../editor-reels/public/video.mp4

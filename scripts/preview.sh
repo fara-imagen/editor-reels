@@ -5,7 +5,7 @@ set -e; cd "$(dirname "$0")/.."
 PY=$(command -v python3 || command -v python)
 D=preview/dist; mkdir -p $D
 if [ "$1" != "--solo-codigo" ] || [ ! -f $D/proxy.mp4 ]; then
-  ffmpeg -v error -y -i public/video.mp4 -vf scale=540:960 -an -c:v libx264 -crf 27 -preset veryfast -g 15 -pix_fmt yuv420p -movflags +faststart $D/proxy.mp4
+  ffmpeg -v error -y -i public/video.mp4 -vf scale=720:1280 -an -c:v libx264 -crf 24 -preset veryfast -g 15 -pix_fmt yuv420p -movflags +faststart $D/proxy.mp4
   if [ -f public/persona.webm ]; then
     ffmpeg -v error -y -c:v libvpx-vp9 -i public/persona.webm -vf scale=540:960 -an -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 34 -row-mt 1 -deadline realtime -cpu-used 8 -auto-alt-ref 0 -g 15 $D/persona_proxy.webm
   fi
