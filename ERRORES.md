@@ -13,4 +13,4 @@
 - Export se quedaba sin memoria (OOM) en la nube: CONC=1 bash scripts/exportar.sh (concurrencia 1 y caché de video de 512 MB).
 - Logo roto en la vista previa publicada: staticFile() no resuelve dentro del Artifact. Los logos van incrustados en base64 (sistemas/<nombre>/logo.ts).
 - Desfase audio/labios que crece en cada corte: con ffmpeg -ss/-to el video de cada tramo dura más que el audio y el concat los desalinea. Cortar a 30 fps con duración exacta en cuadros y el audio con apad+atrim a esa duración (ver reels/fondo-blanco/cortes.py).
-- Colores lavados con video HDR (iPhone, color_transfer arib-std-b67): convertir a SDR con zscale + tonemap antes de editar (ver reels/snl-mate-rutero/preparar_video.sh.txt). Revisar color_transfer con ffprobe al empezar.
+- Video HDR de iPhone (color_transfer arib-std-b67): sin convertir queda lavado y con tonemap queda naranja y saturado. Va bien convertir solo los primarios bt2020 a bt709, dejando la curva como está (ver reels/snl-mate-rutero/preparar_video.sh.txt).

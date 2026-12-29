@@ -1,7 +1,7 @@
 // Reel "mate rutero" (Snail). Parte 1: ficha del producto. Parte 2: el decreto, con ironía.
 // Los gráficos usan la franja de arriba (y 265-530) o la pared libre a la izquierda de Nico (x 70-470, y 265-890).
-import React from 'react';
-import {Img} from 'remotion';
+import React, {useEffect, useMemo, useState} from 'react';
+import {Img, continueRender, delayRender} from 'remotion';
 import {useT, Anim, MotionBlur, Palabras, prog, lerp, clamp, EMOVE} from './kit';
 import {asset} from './assets';
 import {TEMA} from './tema';
@@ -15,54 +15,25 @@ const card: React.CSSProperties = {...TEMA.tarjeta, color: TEMA.texto, boxSizing
 const COL: React.CSSProperties = {left: 66, top: 278, width: 400, zoom: 0.93};
 const FRANJA: React.CSSProperties = {left: 90, top: 265, width: 860};
 
-/* ---------- El mate, copiado de las fotos ---------- */
+/* ---------- El mate en 3D (modelado en reels/snl-mate-rutero/3d, imágenes en public/mate) ---------- */
 const VASO = 'M46 100C48 124 74 134 74 162V352Q74 404 126 404H274Q326 404 326 352V162C326 134 352 124 354 100';
-
-const VASO_C = '#B7C3D6', LUZ = '#DDE5F0', SOMBRA = '#8C9AB4';
-const ESPIRAL = Array.from({length: 90}, (_, i) => {
-  const a = i / 89 * Math.PI * 4.6, r = 4 + i / 89 * 27;
-  return `${i ? 'L' : 'M'}${(200 + r * Math.cos(a)).toFixed(1)} ${(252 + r * Math.sin(a)).toFixed(1)}`;
-}).join('');
-// Marca en sobrerrelieve: mismo color del vaso, con filo de luz arriba y de sombra abajo.
-const Relieve: React.FC<{marca: 'snail' | 'tuya'}> = ({marca}) => {
-  const forma = (c: string) => (
-    <g stroke={c} fill="none" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="126" y="206" width="148" height="142" rx="8" strokeWidth="5" />
-      {marca === 'snail'
-        ? <><path d={ESPIRAL} /><path d="M150 296Q180 296 206 286T252 268" /><text x="200" y="334" textAnchor="middle" fontFamily="Archivo" fontWeight="700" fontSize="38" fill={c} stroke="none">Snail</text></>
-        : <text textAnchor="middle" fontFamily="Archivo" fontWeight="800" fontSize="50" fill={c} stroke="none"><tspan x="200" y="270">TU</tspan><tspan x="200" y="324">LOGO</tspan></text>}
-    </g>
-  );
-  return <g><g transform="translate(3 3)">{forma(SOMBRA)}</g><g transform="translate(-2 -2)">{forma(LUZ)}</g>{forma(marca === 'tuya' ? '#A3B1C8' : VASO_C)}</g>;
+const M3 = (n: string) => asset(`mate/${n}.webp`);
+// Las imágenes que van dentro de un SVG se cargan antes de renderizar el cuadro.
+const Precarga: React.FC = () => {
+  const [h] = useState(() => delayRender('mates 3D'));
+  useEffect(() => {
+    Promise.all(['espalda', 'solo', 'arriba', 'piezas', 'frente', 'tulogo'].map((n) => { const i = new Image(); i.src = M3(n); return i.decode().catch(() => undefined); }))
+      .then(() => continueRender(h));
+  }, [h]);
+  return <div style={{position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0.001}}>
+    {['espalda', 'solo', 'arriba', 'piezas', 'frente', 'tulogo'].map((n) => <Img key={n} src={M3(n)} />)}</div>;
 };
-// Boca del vaso (solo se ve cuando el cuenco sale) y frente opaco.
-const VasoFondo: React.FC = () => <ellipse cx="200" cy="100" rx="154" ry="30" fill="#6F7D98" />;
-const Vaso: React.FC<{marca?: 'snail' | 'tuya'}> = ({marca}) => (
-  <g>
-    <path d={VASO + 'A154 30 0 0 1 46 100Z'} fill={VASO_C} />
-    <path d="M46 100A154 30 0 0 0 354 100" fill="none" stroke={LUZ} strokeWidth="6" />
-    {marca && <Relieve marca={marca} />}
-  </g>
-);
-// pieza de adentro: cuenco con aro grueso y ranuras cerca del borde
-const Cuenco: React.FC<{soloCuerpo?: boolean; soloAro?: boolean}> = ({soloCuerpo, soloAro}) => (
-  <g>
-    {!soloAro && <path d="M96 104C98 130 108 136 108 166V306Q108 350 152 350H248Q292 350 292 306V166C292 136 302 130 304 104Z" fill={PIEZA_OSC} />}
-    {!soloCuerpo && <>
-      <path d="M40 78V102C40 128 112 146 200 146S360 128 360 102V78Z" fill={PIEZA} />
-      <ellipse cx="200" cy="78" rx="160" ry="38" fill="#97A8C9" />
-      <ellipse cx="200" cy="82" rx="126" ry="27" fill={PIEZA_OSC} />
-      <path d="M92 72Q104 62 128 58M176 53Q236 50 278 62" stroke={SNAIL.abismo} strokeWidth="8" strokeLinecap="round" fill="none" />
-      <ellipse cx="200" cy="93" rx="104" ry="15" fill="#3A4868" />
-    </>}
-  </g>
-);
-const Bombilla: React.FC = () => (
-  <g stroke="#D5DDDD" strokeLinecap="round" fill="none">
-    <path d="M176 92L122 -52" strokeWidth="13" /><path d="M122 -52L112 -84" strokeWidth="18" />
-    <path d="M148 24L143 10" strokeWidth="19" stroke="#AEBBBD" />
-  </g>
-);
+// Hoja de 60 cuadros: 0-29 gira hasta el frente, 30-59 se separan las piezas.
+const Piezas3D: React.FC<{cuadro: number; ancho: number; style?: React.CSSProperties}> = ({cuadro, ancho, style}) => {
+  const f = Math.max(0, Math.min(59, Math.round(cuadro))), alto = ancho * 663 / 340;
+  return <div style={{position: 'absolute', width: ancho, height: alto, overflow: 'hidden', ...style}}>
+    <Img src={M3('piezas')} style={{position: 'absolute', maxWidth: 'none', width: ancho * 12, height: alto * 5, left: -(f % 12) * ancho, top: -Math.floor(f / 12) * alto}} /></div>;
+};
 
 /* 1. Nombre y dos piezas */
 const Cota: React.FC<{t: number; at: number; y: number; n: string; txt: string}> = ({t, at, y, n, txt}) => {
@@ -77,26 +48,17 @@ const Cota: React.FC<{t: number; at: number; y: number; n: string; txt: string}>
   );
 };
 const DosPiezas: React.FC = () => {
-  const t = useT();
-  const a = prog(t, 10.3, 0.75, EMOVE);
+  const t = useT(), sep = prog(t, 10.2, 0.9, EMOVE);
   return (
-    <Anim sp={{in: 5.85, out: 12.8, dx: -60, dy: 0}} style={{...COL, left: 72, top: 300, zoom: 0.86}}>
-      <div style={{...card, height: 640, padding: '30px 32px', position: 'relative', overflow: 'hidden'}}>
+    <Anim sp={{in: 5.85, out: 12.9, dx: -60, dy: 0}} style={{...COL, left: 72, top: 300, zoom: 0.86}}>
+      <div style={{...card, height: 740, padding: '30px 32px', position: 'relative', overflow: 'hidden'}}>
         <div style={{whiteSpace: 'nowrap'}}><Etiqueta t={t} at={6.1} texto="Diseño Snail" color={SNAIL.bruma} /></div>
         <div style={{marginTop: 12, fontWeight: 800, fontSize: 57, lineHeight: 1, letterSpacing: '-0.02em', whiteSpace: 'nowrap'}}>
           <Palabras t={t} at={6.45} texto="Mate rutero" cada={0.16} />
         </div>
-        <svg viewBox="0 -150 400 660" width={lerp(310, 214, a)} style={{position: 'absolute', left: lerp(45, 93, a), top: lerp(112, 148, a), overflow: 'visible'}}>
-          <g transform={`translate(0 ${lerp(20, 112, a)})`}><VasoFondo /></g>
-          <g transform={`translate(0 ${lerp(20, -108, a)})`}><Cuenco soloCuerpo /></g>
-          <g transform={`translate(0 ${lerp(20, 112, a)})`}><Vaso marca="snail" /></g>
-          <g transform={`translate(0 ${lerp(20, -108, a)})`}>
-            <Cuenco soloAro />
-            <g opacity={1 - a}><ellipse cx="200" cy="90" rx="104" ry="17" fill={YERBA} /><Bombilla /></g>
-          </g>
-        </svg>
-        <Cota t={t} at={10.75} y={500} n="1" txt="Cuenco con la yerba" />
-        <Cota t={t} at={11.05} y={562} n="2" txt="Vaso que lo abraza" />
+        <Piezas3D cuadro={29 * clamp((t - 6.0) / 1.0) + 30 * clamp((t - 10.2) / 1.0)} ancho={lerp(372, 262, sep)} style={{left: lerp(14, 69, sep), top: lerp(78, 112, sep)}} />
+        <Cota t={t} at={10.9} y={618} n="1" txt="Cuenco con la yerba" />
+        <Cota t={t} at={11.2} y={676} n="2" txt="Vaso que lo abraza" />
       </div>
     </Anim>
   );
@@ -190,9 +152,7 @@ const Escribinos: React.FC = () => {
   return (
     <Anim sp={{in: 31.75, out: 36.6, dy: -50}} style={FRANJA}>
       <div style={{background: SNAIL.caracol, color: SNAIL.petroleo, borderRadius: 22, boxShadow: '0 30px 70px rgba(2,31,45,0.4)', padding: '22px 36px 24px', display: 'flex', alignItems: 'center', gap: 34}}>
-        <svg viewBox="0 -100 400 520" width="176" height="229" style={{flex: 'none', overflow: 'visible'}}>
-          <Vaso marca="tuya" /><Cuenco soloAro /><ellipse cx="200" cy="90" rx="104" ry="17" fill={YERBA} /><g style={{filter: 'brightness(0.75)'}}><Bombilla /></g>
-        </svg>
+        <Img src={M3('tulogo')} style={{flex: 'none', width: 158, height: 247, filter: 'drop-shadow(0 10px 14px rgba(2,31,45,0.3))'}} />
         <div>
           <div style={{fontWeight: 800, fontSize: 47, lineHeight: 1.08, letterSpacing: '-0.01em'}}><Palabras t={t} at={31.95} cada={0.06} texto="¿Lo querés con la marca de tu empresa?" /></div>
           <div style={{marginTop: 10, fontWeight: 600, fontSize: 33, opacity: prog(t, 32.6, 0.4)}}>Para vender o como merchandising</div>
@@ -229,9 +189,7 @@ const Volante: React.FC = () => (
   <svg viewBox="0 0 100 100" width="92" height="92"><g fill="none" stroke={SNAIL.caracol} strokeWidth="10" strokeLinecap="round">
     <circle cx="50" cy="50" r="42" /><path d="M10 46H36M64 46H90M50 64V90" /></g><circle cx="50" cy="49" r="15" fill={SNAIL.caracol} /></svg>
 );
-const MateIcono: React.FC = () => (
-  <svg viewBox="0 -100 400 520" width="78" height="100" style={{overflow: 'visible'}}><Vaso /><Cuenco soloAro /><ellipse cx="200" cy="90" rx="104" ry="17" fill={YERBA} /><Bombilla /></svg>
-);
+const MateIcono: React.FC = () => <Img src={M3('frente')} style={{width: 74, height: 116}} />;
 const Manos: React.FC = () => {
   const t = useT();
   const p1 = prog(t, 50.0, 0.4), p2 = prog(t, 52.75, 0.45), p3 = prog(t, 54.0, 0.4);
@@ -258,6 +216,27 @@ const Manos: React.FC = () => {
 };
 
 /* 7. Anteojo mediante: con el bache, la bombilla salta al ojo y el anteojo la frena */
+const Cabeza: React.FC<{lentes?: number; golpe?: number}> = ({lentes = 1, golpe = 0}) => (
+  <g>
+    <path d="M150 420C152 356 184 326 222 316L330 306C376 320 402 356 410 420Z" fill="#3F3A86" />
+    <path d="M206 250C210 286 206 310 196 330C226 356 296 352 330 312C318 290 314 262 316 226Z" fill="#CF9270"/>
+    <path d="M150 112C150 62 190 30 244 30C304 30 342 70 342 126C342 168 328 196 318 222C308 246 292 262 262 270C240 276 214 284 190 284C170 284 160 276 160 262C160 254 164 250 163 245C162 241 154 240 154 234C154 230 158 228 158 226C158 223 150 222 150 216C150 211 156 208 156 203C156 199 150 199 142 198C130 197 126 190 131 182L149 153C151 149 150 145 148 140C146 132 150 124 150 112Z" fill="#EBB595"/>
+    <path d="M190 284C214 284 240 276 262 270C292 262 308 246 318 222C322 212 328 200 332 188C326 226 292 246 262 252C230 258 206 262 162 254C160 258 160 260 160 262C160 276 170 284 190 284Z" fill="#CF9270" opacity=".55"/>
+    <path d="M196 44C214 34 230 30 244 30C304 30 342 70 342 126C342 160 332 186 322 210C316 204 312 196 310 186C306 176 300 172 296 162L290 140C286 124 292 112 284 98C270 74 232 66 196 44Z" fill="#9A9490" opacity=".75"/>
+    <path d="M276 142C290 130 306 140 304 160C303 176 292 190 282 188C274 186 274 176 276 168Z" fill="#E0A27F"/><path d="M284 150C294 146 298 156 294 166C292 172 288 176 285 176" stroke="#B9785A" strokeWidth="4" fill="none" strokeLinecap="round"/>
+    <path d="M156 124C166 116 180 116 190 122" stroke="#6B5A50" strokeWidth="7" fill="none" strokeLinecap="round"/>
+    <path d="M160 146C166 137 178 136 186 145C178 152 168 152 160 146Z" fill="#fff"/><circle cx="168" cy="145" r="5" fill="#2A2320"/>
+    <path d="M152 192C158 188 160 184 158 178" stroke="#C0805F" strokeWidth="4" fill="none" strokeLinecap="round"/>
+    <path d="M156 227C166 228 174 226 182 222" stroke="#A85F4B" strokeWidth="5" fill="none" strokeLinecap="round"/>
+    <path d="M200 322L176 366L214 392L262 350Q222 346 200 322ZM262 350L330 372L338 318L326 300Q308 340 262 350Z" fill="#5A53AE" />
+    <g fill="#D63A7C"><circle cx="196" cy="398" r="13" /><circle cx="300" cy="392" r="16" /><circle cx="364" cy="364" r="13" /></g>
+    <g transform={`translate(0 ${lerp(-230, 0, lentes)}) rotate(${golpe * 1.6} 300 150)`}>
+      <path d="M180 135L284 143Q298 145 300 162" stroke="#C9A24A" strokeWidth="7" fill="none" strokeLinecap="round" />
+      <path d="M150 129Q139 152 148 184Q170 193 181 173Q190 148 185 131Z" fill="rgba(26,32,30,0.88)" stroke="#C9A24A" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M156 140Q151 154 155 170" stroke="rgba(255,255,255,0.45)" strokeWidth="5" fill="none" strokeLinecap="round" />
+    </g>
+  </g>
+);
 const GOLPES = [61.0, 61.9, 62.75];
 const Anteojo: React.FC = () => {
   const t = useT();
@@ -268,26 +247,12 @@ const Anteojo: React.FC = () => {
   return (
     <Anim sp={{in: 57.35, out: 64.3, dy: -50}} style={FRANJA}>
       <div style={{...card, height: 276, overflow: 'hidden', display: 'flex', alignItems: 'center'}}>
-        <svg viewBox="0 62 400 270" width="409" height="276" style={{flex: 'none'}}>
-          <rect width="400" height="400" fill={SNAIL.oleaje} />
-          {/* perfil */}
-          <path d="M400 26H278Q214 36 204 96Q200 112 206 126L198 142L152 200Q148 212 164 214L180 216Q170 226 176 236Q168 244 176 254Q180 280 208 288Q244 296 258 312V400H400Z" fill="#E9B08E" />
-          <path d="M206 122Q222 108 248 114" stroke="#7A4A33" strokeWidth="9" strokeLinecap="round" fill="none" />
-          <path d="M210 152Q226 132 256 150Q232 168 210 152Z" fill="#FFFFFF" /><circle cx="223" cy="150" r="9" fill="#2B2B2B" />
-          <path d="M340 140Q372 130 370 166T344 190" stroke="#C98663" strokeWidth="8" fill="none" strokeLinecap="round" />
-          {/* anteojo */}
-          <g transform={`translate(0 ${lerp(-190, 0, pone)}) rotate(${salto * 1.5} 330 130)`}>
-            <path d="M186 124L344 132Q356 134 356 152" stroke="#1B1B1B" strokeWidth="9" fill="none" strokeLinecap="round" />
-            <path d="M188 112Q172 140 178 178Q204 184 214 160Q222 128 214 114Z" fill="rgba(20,24,28,0.62)" stroke="#1B1B1B" strokeWidth="8" strokeLinejoin="round" />
-          </g>
-          {/* mate que salta con el bache */}
-          <g transform={`translate(${salto * 34} ${salto * -42})`}>
-            <path d="M84 300L134 196" stroke="#E6EBEB" strokeWidth="12" strokeLinecap="round" />
-            <g transform="translate(6 262) scale(0.4)"><Vaso /><Cuenco soloAro /><ellipse cx="200" cy="90" rx="104" ry="17" fill={YERBA} /></g>
-            <path d="M84 300L100 267" stroke="#E6EBEB" strokeWidth="12" strokeLinecap="round" />
-          </g>
-          <g stroke={AMARILLO} strokeWidth="8" strokeLinecap="round" opacity={chispa}>
-            <path d="M150 132L128 112M164 118L156 92M142 152L114 148" />
+        <svg viewBox="-70 22 480 390" width="340" height="276" style={{flex: 'none'}}>
+          <rect x="-70" y="22" width="480" height="390" fill={SNAIL.oleaje} />
+          <Cabeza lentes={pone} golpe={salto} />
+          <image href={M3('espalda')} x={-24 + 32 * salto * salto} y={226 - 84 * salto} width="154" height="240" />
+          <g stroke={AMARILLO} strokeWidth="9" strokeLinecap="round" opacity={chispa}>
+            <path d="M126 132L100 112M140 116L128 86M118 156L86 154" />
           </g>
         </svg>
         <div style={{padding: '0 30px 0 36px'}}>
@@ -301,7 +266,7 @@ const Anteojo: React.FC = () => {
 };
 
 /* 8. Bombilla extensible: el mate va en el baúl y la bombilla llega hasta el que maneja */
-const BEZ = [[112, 112], [150, 30], [262, 128], [352, 92]];
+const BEZ = [[112, 112], [150, 30], [262, 128], [343, 88]];
 const bez = (u: number) => {
   const v = 1 - u, k = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u], q = [3 * v * v, 6 * v * u, 3 * u * u];
   const p = [0, 1].map((e) => k.reduce((a, c, i) => a + c * BEZ[i][e], 0));
@@ -331,13 +296,12 @@ const BombillaAuto: React.FC = () => {
             <path d="M58 112H164V168H58Z" fill={SNAIL.petroleo} />
             <path d="M178 104H392V168H178Z" fill="#D3DCDC" />
             {/* conductor */}
-            <path d="M302 168V120Q302 96 324 96T350 120V168Z" fill={SNAIL.oleaje} /><path d="M334 118L382 124" stroke="#E9B08E" strokeWidth="10" strokeLinecap="round" />
-            <circle cx="328" cy="70" r="21" fill="#E9B08E" /><rect x="332" y="61" width="20" height="10" rx="4" fill="#1B1B1B" />
+            <path d="M296 168V128Q298 108 322 106T352 126V168Z" fill="#3F3A86" /><clipPath id="cab"><rect x="280" y="20" width="110" height="104" /></clipPath><g clipPath="url(#cab)"><g transform="translate(374 40) scale(-0.205 0.205)"><Cabeza /></g></g><path d="M334 118L382 124" stroke="#E9B08E" strokeWidth="10" strokeLinecap="round" />
             <path d="M388 104L380 144" stroke="#1B1B1B" strokeWidth="8" strokeLinecap="round" />
             {/* mate en el baúl */}
-            <g opacity={mate} transform={`translate(82 ${lerp(70, 112, mate)}) scale(0.138)`}><Vaso /><Cuenco soloAro /><ellipse cx="200" cy="90" rx="104" ry="17" fill={YERBA} /></g>
+            <image href={M3('solo')} x="76" y={lerp(72, 102, mate)} width="68" height="68" opacity={mate} />
             {largo > 0.01 && <path d={tubo} fill="none" stroke="#2F86E8" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />}
-            {largo > 0.98 && <path d="M352 92L347 80" stroke="#8C9AB4" strokeWidth="6" strokeLinecap="round" />}
+            {largo > 0.98 && <path d="M346 90L342 85" stroke="#8C9AB4" strokeWidth="6" strokeLinecap="round" />}
             {[120, 420].map((x) => <g key={x} transform={`rotate(${avance * 2} ${x} 182)`}><circle cx={x} cy="182" r="29" fill="#161C1F" /><circle cx={x} cy="182" r="14" fill="#AEBBBD" /><path d={`M${x} 170V194M${x - 12} 182H${x + 12}`} stroke="#161C1F" strokeWidth="4" /></g>)}
           </g>
         </svg>
@@ -353,46 +317,87 @@ const BombillaAuto: React.FC = () => {
   );
 };
 
-/* 9. La pantalla del drone */
+/* 9. El drone: patrulla el conurbano, pasa de largo los robos y salta la alerta con un mate */
+const rng = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const Barrio: React.FC = () => useMemo(() => {
+  const r = rng(41), techos = ['#B4634A', '#9C5540', '#C7785B', '#A9AFB0', '#8B9496', '#C9C2B4', '#7E888B', '#B98B6A'], out: React.ReactNode[] = [];
+  for (let fila = 0; fila < 9; fila++) for (let col = -2; col < 4; col++) {
+    const X = -34 + col * 190, Y = 400 + fila * 160;
+    out.push(<rect key={`m${fila}${col}`} x={X} y={Y} width="150" height="122" fill="#A7A596" />, <rect key={`p${fila}${col}`} x={X + 6} y={Y + 6} width="138" height="110" fill="#6E8757" />);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+      const k = `${fila}${col}${i}${j}`, w = 34 + r() * 9, h = 36 + r() * 13, x = X + 8 + i * 46 + r() * 4, y = j ? Y + 114 - h : Y + 8, c = techos[Math.floor(r() * 8)], aguas = r() > 0.4;
+      out.push(<g key={k}><rect x={x + 4} y={y + 5} width={w} height={h} fill="rgba(0,0,0,0.28)" /><rect x={x} y={y} width={w} height={h} fill={c} />
+        {aguas ? <><rect x={x} y={y} width={w / 2} height={h} fill="rgba(255,255,255,0.14)" /><path d={`M${x + w / 2} ${y}V${y + h}`} stroke="rgba(0,0,0,0.3)" strokeWidth="1.5" /></>
+          : <circle cx={x + w * 0.7} cy={y + h * 0.35} r="5.5" fill="#E9ECEB" stroke="rgba(0,0,0,0.3)" strokeWidth="1.5" />}</g>);
+      if (r() > 0.55) out.push(<g key={'a' + k}><circle cx={x + w + 5} cy={Y + 60} r="9" fill="#3F6136" /><circle cx={x + w + 2} cy={Y + 57} r="6" fill="#55794A" /></g>);
+      else if (r() > 0.75) out.push(<rect key={'q' + k} x={x + 6} y={Y + 53} width="20" height="11" rx="4" fill="#58B7D8" />);
+    }
+    out.push(<rect key={`c${fila}${col}`} x={X + 160 + r() * 6} y={Y + 10 + r() * 70} width="13" height="25" rx="4" fill={['#D8DCDD', '#2E3A40', '#A33A32', '#3D6E93'][Math.floor(r() * 4)]} />);
+  }
+  return <g>{out}</g>;
+}, []);
+const ROBOS = [{t: 95.0, x: 128, y: 1500, n: 'Robo de auto'}, {t: 96.55, x: 262, y: 1130, n: 'Entradera'}, {t: 98.15, x: 140, y: 770, n: 'Robo de celular'}];
+const RUTA: [number, number, number, number][] = [[93.9, 190, 1720, -16], [95.7, 170, 1470, -12], [97.2, 225, 1110, 9], [98.85, 170, 745, -7], [99.75, 200, 205, 0]];
+const camara = (t: number) => {
+  let v = RUTA[0].slice(1);
+  for (let i = 1; i < RUTA.length; i++) if (t > RUTA[i - 1][0]) {
+    const p = clamp((t - RUTA[i - 1][0]) / (RUTA[i][0] - RUTA[i - 1][0])), e = lerp(p, p * p * (3 - 2 * p), i === RUTA.length - 1 ? 1 : 0.55);
+    v = [1, 2, 3].map((k) => lerp(RUTA[i - 1][k], RUTA[i][k], e));
+  }
+  return v;
+};
 const Drone: React.FC = () => {
   const t = useT();
-  const fija = prog(t, 96.5, 0.8, EMOVE), ok = t > 97.3;
-  const s = lerp(150, 46, fija), cx = lerp(200, 171, fija) + Math.sin(t * 3) * 9 * (1 - fija), cy = lerp(150, 197, fija);
-  const col = ok ? '#FF5A3C' : SNAIL.caracol;
-  const e = s * 0.42;
-  const corr = ((t * 210) % 90);
+  const [cx, cy, rot] = camara(t);
+  const VE = 99.95, ok = t >= VE, fija = prog(t, 99.5, 0.45, EMOVE), s = lerp(170, 44, fija);
+  const z = lerp(1.12, 1.35, prog(t, 99.5, 0.6)), pulso = 0.5 + 0.5 * Math.sin((t - VE) * 14);
+  const robo = [...ROBOS].reverse().find((q) => t >= q.t && t < q.t + 1.45 && !ok);
+  const mx = 200 + (171 - 200) * z, my = 210 + (197 - 205) * z, e = s * 0.42;
   return (
-    <Anim sp={{in: 94.35, out: 100.2, dx: -60, dy: 0}} style={COL}>
-      <div style={{...card, height: 640, overflow: 'hidden', position: 'relative'}}>
-        <svg viewBox="0 0 400 400" width="400" height="400" style={{display: 'block'}}>
-          <rect width="400" height="400" fill="#5E7350" />
-          <rect x="70" width="260" height="400" fill="#3B4347" />
-          <path d="M82 0V400M318 0V400" stroke="#E6EBEB" strokeWidth="5" />
-          <path d="M260 -90V480" stroke={AMARILLO} strokeWidth="7" strokeDasharray="50 40" strokeDashoffset={-corr} />
-          {/* auto visto de arriba */}
-          <g>
-            <rect x="122" y="88" width="112" height="226" rx="34" fill={SNAIL.oleaje} />
-            <path d="M134 158Q178 134 222 158L214 184H142Z" fill={SNAIL.abismo} />
-            <path d="M142 262H214L220 284Q178 296 136 284Z" fill={SNAIL.abismo} />
-            <rect x="140" y="188" width="76" height="70" rx="10" fill="#3D93AF" />
-            <path d="M128 98l18-6M228 98l-18-6" stroke="#FFF3C4" strokeWidth="9" strokeLinecap="round" />
-            {/* el mate, a escala de la infracción */}
-            <circle cx="171" cy="197" r="21" fill={PIEZA} /><circle cx="171" cy="197" r="14" fill={YERBA} />
-            <path d="M174 194L190 172" stroke="#E6EBEB" strokeWidth="5" strokeLinecap="round" />
+    <Anim sp={{in: 93.95, out: 102.7, dx: -60, dy: 0}} style={COL}>
+      <div style={{...card, height: 660, overflow: 'hidden', position: 'relative', boxShadow: ok ? `0 0 0 ${5 + 5 * pulso}px #FF4A2E, 0 24px 60px rgba(2,31,45,0.4)` : TEMA.tarjeta.boxShadow}}>
+        <svg viewBox="0 0 400 420" width="400" height="420" style={{display: 'block'}}>
+          <rect width="400" height="420" fill="#5B6266" />
+          <g transform={`translate(200 210) scale(${z}) rotate(${rot}) translate(${-cx} ${-cy})`}>
+            <Barrio />
+            <rect x="-400" y="-300" width="1200" height="670" fill="#66804F" />
+            <rect x="70" y="-300" width="260" height="690" fill="#3B4347" />
+            <path d="M82 -300V380M318 -300V380" stroke="#E6EBEB" strokeWidth="5" />
+            <path d="M260 -300V380" stroke={AMARILLO} strokeWidth="7" strokeDasharray="50 40" strokeDashoffset={-((t * 210) % 90)} />
+            <g>
+              <rect x="128" y="96" width="112" height="226" rx="34" fill="rgba(0,0,0,0.3)" />
+              <rect x="122" y="88" width="112" height="226" rx="34" fill={SNAIL.oleaje} />
+              <path d="M134 150Q178 128 222 150L214 176H142Z" fill={SNAIL.abismo} /><path d="M142 270H214L220 290Q178 302 136 290Z" fill={SNAIL.abismo} />
+              <rect x="140" y="180" width="76" height="84" rx="10" fill="#3D93AF" />
+              <path d="M128 98l18-6M228 98l-18-6" stroke="#FFF3C4" strokeWidth="9" strokeLinecap="round" />
+              <image href={M3('arriba')} x="145" y="171" width="52" height="52" />
+            </g>
+            {ROBOS.map((q) => {
+              const p = prog(t, q.t, 0.3), o = clamp(p * 1.5), l = 1 + 0.12 * Math.sin((t - q.t) * 13), ww = q.n.length * 11.6 + 28;
+              return p > 0 && <g key={q.n} opacity={o} transform={`translate(${q.x} ${q.y}) rotate(${-rot})`}>
+                <circle r={26 + ((t * 46) % 34)} fill="none" stroke="#FF4A2E" strokeWidth="4" opacity={1 - ((t * 46) % 34) / 34} />
+                <g transform={`scale(${lerp(1.7, 1, p) * l})`}><path d="M0 -27L27 20H-27Z" fill="#FF4A2E" stroke="#FFFFFF" strokeWidth="5" strokeLinejoin="round" /><path d="M0 -10V5" stroke="#fff" strokeWidth="6" strokeLinecap="round" /><circle cy="13" r="3.2" fill="#fff" /></g>
+                <rect x={-ww / 2} y="34" width={ww} height="34" rx="8" fill="#FFFFFF" /><text y="58" textAnchor="middle" fontFamily="Archivo" fontWeight="700" fontSize="22" fill="#B3261A">{q.n}</text>
+              </g>;
+            })}
           </g>
-          <g stroke={col} strokeWidth="6" fill="none" strokeLinecap="round">
-            {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b], i) =>
-              <path key={i} d={`M${cx + a * s} ${cy + b * (s - e)}V${cy + b * s}H${cx + a * (s - e)}`} />)}
-          </g>
+          {t > 99.4 && <g stroke={ok ? '#FF4A2E' : SNAIL.caracol} strokeWidth="7" fill="none" strokeLinecap="round">
+            {[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b], i) => <path key={i} d={`M${mx + a * s} ${my + b * (s - e)}V${my + b * s}H${mx + a * (s - e)}`} />)}
+          </g>}
+          {t <= 99.4 && <path d="M184 210H216M200 194V226" stroke="rgba(255,255,255,0.75)" strokeWidth="3" />}
         </svg>
-        <div style={{position: 'absolute', left: 22, top: 18, display: 'flex', alignItems: 'center', gap: 12, fontFamily: SNAIL.mono, fontSize: 26, letterSpacing: '0.08em',
-          background: 'rgba(2,31,45,0.75)', borderRadius: 8, padding: '6px 14px'}}>
-          <span style={{width: 16, height: 16, borderRadius: 99, background: '#FF5A3C', opacity: Math.floor(t * 2) % 2 ? 1 : 0.25}} />DRONE 01
+        <div style={{position: 'absolute', left: 18, top: 16, display: 'flex', alignItems: 'center', gap: 12, fontFamily: SNAIL.mono, fontSize: 25, letterSpacing: '0.06em', background: 'rgba(2,31,45,0.8)', borderRadius: 8, padding: '6px 14px'}}>
+          <span style={{width: 16, height: 16, borderRadius: 99, background: '#FF4A2E', opacity: Math.floor(t * 2) % 2 ? 1 : 0.25}} />DRONE 01
         </div>
-        <div style={{padding: '26px 30px'}}>
-          <div style={{fontWeight: 600, fontSize: 32, color: SNAIL.bruma}}>{ok ? 'Objetivo detectado' : 'Patrullando...'}</div>
-          <div style={{marginTop: 6, fontWeight: 800, fontSize: 72, lineHeight: 1, letterSpacing: '-0.02em', opacity: prog(t, 97.3, 0.3)}}>1 mate</div>
-          <div style={{marginTop: 16, fontWeight: 600, fontSize: 34, opacity: prog(t, 97.9, 0.4)}}>Peligrosidad: amargo</div>
+        <div style={{position: 'absolute', left: 0, right: 0, top: 420, bottom: 0, padding: '24px 28px', background: ok ? '#C4321D' : 'transparent'}}>
+          {ok ? <>
+            <div style={{fontWeight: 700, fontSize: 34}}>¡Alerta! Detectado:</div>
+            <div style={{marginTop: 4, fontWeight: 800, fontSize: 82, lineHeight: 1, letterSpacing: '-0.02em', transformOrigin: '0 50%', transform: `scale(${lerp(1.25, 1, prog(t, VE, 0.3))})`}}>1 mate</div>
+            <div style={{marginTop: 14, fontWeight: 600, fontSize: 34, whiteSpace: 'nowrap', opacity: prog(t, 100.5, 0.4)}}>Peligrosidad: amargo</div>
+          </> : <>
+            <div style={{fontWeight: 600, fontSize: 32, color: SNAIL.bruma}}>{robo ? robo.n : 'Patrullando...'}</div>
+            <div style={{marginTop: 8, whiteSpace: 'nowrap', fontWeight: 800, fontSize: 52, lineHeight: 1.02, letterSpacing: '-0.02em'}}>{robo ? 'Sin novedad' : 'Todo en orden'}</div>
+          </>}
         </div>
       </div>
     </Anim>
@@ -421,6 +426,6 @@ const Cierre: React.FC = () => {
 
 export const Delante: React.FC = () => (
   <>
-    <DosPiezas /><Cartel /><Corte /><Escribinos /><Erratas /><Manos /><Anteojo /><BombillaAuto /><Drone /><Cierre />
+    <Precarga /><DosPiezas /><Cartel /><Corte /><Escribinos /><Erratas /><Manos /><Anteojo /><BombillaAuto /><Drone /><Cierre />
   </>
 );

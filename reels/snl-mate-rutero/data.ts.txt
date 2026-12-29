@@ -51,9 +51,11 @@ export const SFX: {t: number; f: string; v: number}[] = [
   {t: 78.9, f: 'whoosh_short', v: 0.5},
   {t: 80.2, f: 'whoosh_long', v: 0.4},
   {t: 84.3, f: 'ding', v: 0.5},
-  {t: 94.4, f: 'glitch_short', v: 0.5},
-  {t: 96.4, f: 'scan_blip', v: 0.6},
-  {t: 97.3, f: 'lock', v: 0.7},
+  {t: 94.0, f: 'whoosh_short', v: 0.5},
+  {t: 95.0, f: 'scan_blip', v: 0.35},
+  {t: 96.55, f: 'scan_blip', v: 0.35},
+  {t: 98.15, f: 'scan_blip', v: 0.35},
+  {t: 99.95, f: 'notif', v: 0.9},
   {t: 108.3, f: 'brand_hit', v: 0.6},
 ];
 
@@ -69,6 +71,6 @@ export const EVENTS: {n: string; a: number; b: number}[] = [
   {n: 'Cuenta de manos', a: 49.2, b: 56.6},
   {n: 'Anteojo mediante', a: 57.1, b: 64.8},
   {n: 'Bombilla extensible', a: 78.7, b: 86.5},
-  {n: 'El drone', a: 94.2, b: 100.6},
+  {n: 'El drone', a: 93.8, b: 103.1},
   {n: 'Cierre', a: 107.9, b: 111.5},
 ];
