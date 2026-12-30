@@ -1,0 +1,102 @@
+// Cuadros de muestra de las 3 versiones (reels de prueba). Tiempos en segundos del video cortado.
+import React from 'react';
+import {AbsoluteFill, Composition, Img, OffthreadVideo, Sequence, staticFile} from 'remotion';
+import {SNAIL} from '../sistemas/snail/tema';
+const N = '#F2560F', G = (n: string) => staticFile(`guante/${n}.webp`), F = 'Archivo';
+const mono: React.CSSProperties = {fontFamily: SNAIL.mono, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase'};
+type C = {x: number; y: number; w: number; h: number; fx?: number; fy?: number; z?: number; r?: number; t: number; st?: React.CSSProperties};
+// ventana de video: (fx, fy) = punto del original (1080x1920) que queda en el centro; z = escala
+const Vent: React.FC<C> = ({x, y, w, h, fx = 540, fy = 960, z = 1, r = 0, t, st}) => (
+  <div style={{position: 'absolute', left: x, top: y, width: w, height: h, overflow: 'hidden', borderRadius: r, ...st}}>
+    <Sequence from={-Math.round(t * 30)} layout="none">
+      <OffthreadVideo muted toneMapped={false} src={staticFile('video.mp4')} style={{position: 'absolute', width: 1080 * z, height: 1920 * z, left: w / 2 - fx * z, top: h / 2 - fy * z}} />
+    </Sequence>
+  </div>
+);
+const T: React.FC<{x?: number; y: number; w?: number; s: number; c?: string; p?: number; a?: 'left' | 'center' | 'right'; st?: React.CSSProperties; children: React.ReactNode}> =
+  ({x = 80, y, w = 880, s, c = SNAIL.caracol, p = 800, a = 'left', st, children}) => (
+    <div style={{position: 'absolute', left: x, top: y, width: w, fontFamily: F, fontSize: s, lineHeight: 1.04, fontWeight: p, letterSpacing: s > 60 ? '-0.025em' : 0, color: c, textAlign: a, ...st}}>{children}</div>
+  );
+const Subs: React.FC<{y: number; c?: string; children: React.ReactNode; sombra?: boolean}> = ({y, c = SNAIL.caracol, children, sombra = true}) => (
+  <T y={y} s={60} p={700} c={c} a="center" x={90} w={900} st={sombra ? {textShadow: '0 0 5px rgba(2,31,45,.95), 0 2px 16px rgba(2,31,45,.9)'} : {}}>{children}</T>
+);
+const Pic: React.FC<{n: string; x: number; y: number; w: number; st?: React.CSSProperties}> = ({n, x, y, w, st}) => <Img src={G(n)} style={{position: 'absolute', left: x, top: y, width: w, ...st}} />;
+const Tex: React.FC<{i: number; x: number; y: number; w: number; st?: React.CSSProperties}> = ({i, x, y, w, st}) => (
+  <div style={{position: 'absolute', left: x, top: y, width: w, height: w, overflow: 'hidden', ...st}}><Img src={G('tex')} style={{position: 'absolute', height: w, width: w * 4, left: -w * i, top: 0}} /></div>
+);
+const Pie: React.FC<{y: number}> = ({y}) => <div style={{position: 'absolute', left: 0, top: y, width: 1080, height: 1920 - y, background: `radial-gradient(90% 70% at 50% 40%, ${SNAIL.azul}, ${SNAIL.petroleo} 60%, ${SNAIL.abismo})`}} />;
+const Callout: React.FC<{x1: number; y1: number; x2: number; y2: number; children: string}> = ({x1, y1, x2, y2, children}) => (
+  <>
+    <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1920}><path d={`M${x1} ${y1} L${x2} ${y2}`} stroke={N} strokeWidth={5} fill="none" /><circle cx={x1} cy={y1} r={11} fill={N} /></svg>
+    <div style={{position: 'absolute', left: x2, top: y2, transform: 'translate(-50%,-50%)', background: SNAIL.caracol, color: SNAIL.petroleo, borderRadius: 99, padding: '10px 26px', fontFamily: F, fontWeight: 700, fontSize: 38}}>{children}</div>
+  </>
+);
+
+// ---------- Versión 1: pantalla partida, taller arriba y 3D abajo; la línea se mueve ----------
+const V1: React.FC<{i: number}> = ({i}) => (
+  <AbsoluteFill style={{background: SNAIL.abismo}}>
+    {i === 0 && <><Vent x={0} y={0} w={1080} h={960} fx={540} fy={640} t={1.2} /><Pie y={960} /><Pic n="iso" x={90} y={1050} w={900} />
+      <T y={1035} s={86} a="center" x={60} w={960}>De acá salió un guante</T><Subs y={925}>Este es un molde piloto</Subs></>}
+    {i === 1 && <><Vent x={0} y={0} w={1080} h={640} fx={520} fy={700} z={1.02} t={13.4} /><Pie y={640} /><Pic n="frente" x={0} y={650} w={1080} />
+      <Callout x1={432} y1={1270} x2={210} y2={1010}>Panal</Callout><Callout x1={490} y1={1190} x2={420} y2={860}>Puntos</Callout><Callout x1={590} y1={1250} x2={690} y2={860}>Barras</Callout><Callout x1={670} y1={1230} x2={870} y2={1010}>Flechas</Callout><Subs y={605}>distintas geometrías</Subs></>}
+    {i === 2 && <><Vent x={0} y={1100} w={1080} h={820} fx={540} fy={760} t={22.2} /><div style={{position: 'absolute', inset: 0, height: 1100, background: `radial-gradient(90% 70% at 50% 60%, ${SNAIL.azul}, ${SNAIL.petroleo} 60%, ${SNAIL.abismo})`}} />
+      <Pic n="golpe" x={0} y={250} w={1080} />
+      <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1100}>{[0, 1, 2].map((k) => <ellipse key={k} cx={428} cy={655} rx={95 + k * 85} ry={42 + k * 38} fill="none" stroke={SNAIL.caracol} strokeWidth={10 - k * 3} opacity={0.9 - k * 0.27} />)}
+        <path d="M428 270 V500" stroke={SNAIL.bruma} strokeWidth={60} strokeLinecap="round" opacity={0.13} /></svg>
+      <T y={280} x={600} w={400} s={120}>2 m</T><Subs y={1065}>tirar una bola</Subs></>}
+    {i === 3 && <><Vent x={0} y={0} w={1080} h={1920} t={32.8} /><Subs y={1435}>esos micro agujeritos</Subs>
+      <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1920}>{[[315, 1000], [455, 985], [605, 975], [745, 990]].map(([x, y]) => <circle key={x} cx={x} cy={y} r={78} fill="none" stroke={SNAIL.caracol} strokeWidth={7} />)}</svg></>}
+  </AbsoluteFill>
+);
+
+// ---------- Versión 2: a pantalla completa, una bola cae durante todo el video ----------
+const Regla: React.FC<{m: string; y: number}> = ({m, y}) => (
+  <>
+    <div style={{position: 'absolute', left: 0, top: 0, width: 420, height: 1920, background: 'linear-gradient(90deg, rgba(2,31,45,.8), transparent)'}} />
+    <svg style={{position: 'absolute', left: 0, top: 0}} width={400} height={1920}>
+      <line x1={90} x2={90} y1={260} y2={1480} stroke={SNAIL.bruma} strokeWidth={5} />
+      {Array.from({length: 21}, (_, k) => <line key={k} x1={90} x2={k % 5 ? 112 : 136} y1={260 + k * 61} y2={260 + k * 61} stroke={SNAIL.bruma} strokeWidth={5} />)}
+      <path d={`M190 270 V${y - 40}`} stroke={SNAIL.bruma} strokeWidth={70} strokeLinecap="round" opacity={0.13} />
+    </svg>
+    <Pic n="bola" x={105} y={y - 85} w={170} />
+    <div style={{position: 'absolute', left: 290, top: y - 42, background: SNAIL.petroleo, color: SNAIL.caracol, borderRadius: 99, padding: '10px 28px', fontFamily: F, fontWeight: 800, fontSize: 54, lineHeight: 1.15, fontVariantNumeric: 'tabular-nums'}}>{m}</div>
+  </>
+);
+const V2: React.FC<{i: number}> = ({i}) => (
+  <AbsoluteFill style={{background: SNAIL.abismo}}>
+    <Vent x={0} y={0} w={1080} h={1920} t={[1.2, 17.2, 30.2, 51.95][i]}  />
+    {i === 0 && <><Regla m="2,00 m" y={330} /><div style={{position: 'absolute', left: 80, top: 1080, width: 860, background: SNAIL.marino, borderRadius: 22, padding: '34px 40px', boxSizing: 'border-box', fontFamily: F, fontWeight: 800, fontSize: 78, lineHeight: 1.05, letterSpacing: '-0.025em', color: SNAIL.caracol}}>Esta bola va a caer<br />en el puño de Nico</div><Subs y={1400}>Este es un molde piloto</Subs></>}
+    {i === 1 && <><Regla m="1,37 m" y={650} /><Subs y={1400}>de manera empírica</Subs></>}
+    {i === 2 && <><Regla m="0,86 m" y={960} /><Subs y={1400}>este que ven acá</Subs></>}
+    {i === 3 && <>
+      <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1920}>
+        <path d="M585 0 V420" stroke={SNAIL.caracol} strokeWidth={90} strokeLinecap="round" opacity={0.2} />
+        {[-28, 2, 34, 146, 178, 208].map((g) => { const a = (g * Math.PI) / 180; return <line key={g} x1={585 + 270 * Math.cos(a)} y1={650 + 200 * Math.sin(a)} x2={585 + 400 * Math.cos(a)} y2={650 + 300 * Math.sin(a)} stroke={SNAIL.caracol} strokeWidth={18} strokeLinecap="round" />; })}
+      </svg>
+      <Pic n="bola" x={470} y={400} w={230} />
+      <T y={1140} s={190} a="center" x={60} w={940} st={{textShadow: '0 6px 40px rgba(2,31,45,.9)'}}>0,00 m</T><Subs y={1370}>los puños llenos</Subs></>}
+  </AbsoluteFill>
+);
+
+// ---------- Versión 3: el casting. Fondo claro, Nico en una ventana y las texturas como candidatas ----------
+const Ficha: React.FC<{i: number; x: number; y: number; n: string; no?: boolean; si?: boolean}> = ({i, x, y, n, no, si}) => (
+  <div style={{position: 'absolute', left: x, top: y, width: 420, height: 440, borderRadius: 26, background: si ? SNAIL.marino : '#fff', boxShadow: '0 16px 40px rgba(4,48,68,.16)'}}>
+    <Tex i={i} x={65} y={14} w={290} st={no ? {filter: 'grayscale(1)', opacity: 0.35} : {}} />
+    <T x={30} y={314} w={360} s={54} c={si ? SNAIL.caracol : SNAIL.petroleo} a="center" st={no ? {opacity: 0.5} : {}}>{n}</T>
+    <div style={{position: 'absolute', left: 0, width: 420, top: 382, textAlign: 'center', ...mono, fontSize: 25, color: si ? SNAIL.bruma : SNAIL.oleaje}}>{si ? 'Contratados' : `Candidata ${i + 1}`}</div>
+    {no && <div style={{position: 'absolute', left: 20, top: 130, width: 380, transform: 'rotate(-9deg)', background: SNAIL.petroleo, color: SNAIL.caracol, borderRadius: 12, padding: '16px 0', textAlign: 'center', fontFamily: F, fontWeight: 700, fontSize: 40}}>Te llamamos</div>}
+  </div>
+);
+const V3: React.FC<{i: number}> = ({i}) => (
+  <AbsoluteFill style={{background: SNAIL.caracol}}>
+    {i === 0 && <><T y={262} s={108} c={SNAIL.petroleo}>Cuatro texturas. Un solo puesto.</T><Vent x={50} y={530} w={980} h={1340} r={44} fx={590} fy={1000} z={1.02} t={33.0} /><Subs y={1420}>esos micro agujeritos</Subs></>}
+    {i === 1 && <><Ficha i={0} x={80} y={250} n="Panal" /><Ficha i={1} x={540} y={250} n="Puntos" /><Ficha i={2} x={80} y={716} n="Barras" /><Ficha i={3} x={540} y={716} n="Flechas" /><Vent x={50} y={1196} w={980} h={674} r={44} fx={540} fy={790} z={0.95} t={13.4} /><Subs y={1420}>distintas geometrías</Subs></>}
+    {i === 2 && <><T y={262} s={92} c={SNAIL.petroleo}>Prueba de ingreso:<br />bola desde 2 m</T>
+      <Tex i={1} x={270} y={690} w={540} /><Pic n="bola" x={420} y={490} w={240} />
+      <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1920}>{[0, 1, 2].map((k) => <path key={k} d={`M${350 - k * 50} 690 q -26 40 -10 84 M${730 + k * 50} 690 q 26 40 10 84`} fill="none" stroke={SNAIL.oleaje} strokeWidth={11} strokeLinecap="round" opacity={1 - k * 0.28} />)}</svg>
+      <Vent x={50} y={1240} w={980} h={630} r={44} fx={540} fy={760} z={0.95} t={22.2} /><Subs y={1420}>tirar una bola</Subs></>}
+    {i === 3 && <><Ficha i={0} x={80} y={250} n="Panal" no /><Ficha i={1} x={540} y={250} n="Puntos" si /><Ficha i={2} x={80} y={716} n="Barras" no /><Ficha i={3} x={540} y={716} n="Flechas" no /><Vent x={50} y={1196} w={980} h={674} r={44} fx={560} fy={1020} z={0.95} t={30.4} /><Subs y={1435}>El resultado fue este</Subs></>}
+  </AbsoluteFill>
+);
+export const Muestras: React.FC = () => <>{([['V1', V1], ['V2', V2], ['V3', V3]] as const).flatMap(([n, X]) => [0, 1, 2, 3].map((i) =>
+  <Composition key={n + i} id={`${n}-${i}`} component={X as React.FC<any>} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{i}} />))}</>;
