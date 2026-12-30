@@ -47,9 +47,10 @@ export const escena = (o) => {
     const G = new THREE.Group(), ex = (s) => { const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, {depth: 0.2, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 5, curveSegments: 40}), goma); m.castShadow = m.receiveShadow = true; G.add(m); };
     ex(PAD(S, 0.1)); TIRAS(S, 0.09).forEach(ex); const hueco = new THREE.MeshStandardMaterial({color: 0x9c3206, roughness: 0.9}); const r = relieves(hueco, 0.06); r.position.z = 0.272; r.traverse((m) => { m.castShadow = false; }); G.add(r);
     const sg = new THREE.MeshStandardMaterial({color: 0xb8430e, roughness: 0.8}); for (const x of [-0.97, 0, 0.97]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.05, 3.4, 0.02), sg); m.position.set(x, 0, 0.275); G.add(m); }
-    G.position.z = 0.1 + (o.sube ?? 0); if (o.vuelta) { G.rotation.set(THREE.MathUtils.degToRad(o.vuelta), 0, 0); }
+    G.position.z = 0.1 + (o.sube ?? 0); G.scale.z = o.llena ?? 1; G.rotation.z = THREE.MathUtils.degToRad(o.gira ?? 0); if (o.vuelta) { G.rotation.set(THREE.MathUtils.degToRad(o.vuelta), 0, 0); }
     R.add(G);
     if (o.bola != null) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.62, 64, 48), new THREE.MeshPhysicalMaterial({color: 0xdfe5e8, metalness: 1, roughness: 0.12})); b.position.set(-0.48, 0.9, 0.95 + o.bola); b.castShadow = true; R.add(b); }
+    (o.ondas ?? []).forEach(([r, a]) => { const m = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.01, r - 0.07 - 0.05 * a), r + 0.02, 96), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: a, toneMapped: false})); m.position.set(-0.48, 0.9, 0.42); R.add(m); });
   }
   if (o.tile != null) {
     const m = new THREE.Mesh(new RoundedBoxGeometry(4, 4, 0.7, 8, 0.3), goma); m.castShadow = m.receiveShadow = true; R.add(m);

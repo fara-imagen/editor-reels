@@ -1,0 +1,218 @@
+// SNL guante: 3 versiones del mismo video para reels de prueba (mismo sistema Snail, distinta forma de contarlo).
+import React from 'react';
+import {AbsoluteFill, Composition, Img, OffthreadVideo, staticFile, useCurrentFrame} from 'remotion';
+import {SNAIL} from '../sistemas/snail/tema';
+import {Cierre, Etiqueta} from '../sistemas/snail/piezas';
+import {Anim, MotionBlur, Palabras, Pose, clamp, lerp, prog, useT} from './kit';
+import w1 from './words.json';
+import w3 from './words3.json';
+import pista from './pista.json';
+const N = '#F2560F', F = 'Archivo', G = (n: string) => staticFile(`guante/${n}.webp`);
+const mono: React.CSSProperties = {fontFamily: SNAIL.mono, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase'};
+const SOMBRA = '0 0 5px rgba(2,31,45,.95), 0 2px 16px rgba(2,31,45,.9), 0 0 40px rgba(2,31,45,.6)';
+// valor animado: [t, valor, duracion]; en t arranca hacia el valor (dur 0 = corte)
+const K = (t: number, ks: [number, number, number?][]) => ks.reduce((v, [a, b, d = 0]) => (t < a ? v : d ? lerp(v, b, prog(t, a, d)) : b), ks[0][1]);
+
+type W = {w: string; s: number; e: number};
+const grupos = (ws: W[]) => {
+  const out: {ws: W[]; s: number; e: number}[] = []; let c: W[] = [];
+  const push = () => { if (c.length) out.push({ws: c, s: c[0].s, e: c[c.length - 1].e}); c = []; };
+  for (const w of ws) { if (c.length && ([...c, w].map((x) => x.w).join(' ').length > 20 || c.length >= 4)) push(); c.push(w); if (/[.,:;?!]$/.test(w.w)) push(); }
+  push(); out.forEach((g, i) => { const n = out[i + 1]; g.e = n ? Math.min(n.s, g.e + 0.7) : g.e + 0.7; }); return out;
+};
+const G1 = grupos(w1 as W[]), G3 = grupos(w3 as W[]);
+const Subs: React.FC<{t: number; g: typeof G1; y: number; hasta: number}> = ({t, g, y, hasta}) => {
+  const c = g.find((x) => t >= x.s - 0.02 && t < x.e);
+  if (!c || t > hasta) return null;
+  return <div style={{position: 'absolute', left: 120, right: 120, top: y, textAlign: 'center', fontFamily: F, fontWeight: 700, fontSize: 60, lineHeight: 1.2, color: SNAIL.caracol, textShadow: SOMBRA}}>
+    {c.ws.map((w, i) => { const p = prog(t, w.s - 0.04, 0.16); return <span key={i} style={{display: 'inline-block', opacity: p, transform: `translateY(${(1 - p) * 10}px)`, marginRight: i < c.ws.length - 1 ? '0.26em' : 0}}>{w.w.replace(/[.,:;]$/, '')}</span>; })}
+  </div>;
+};
+const Vent: React.FC<{src: string; x: number; y: number; w: number; h: number; fx?: number; fy: number; z?: number; r?: number; st?: React.CSSProperties}> = ({src, x, y, w, h, fx = 540, fy, z = 1, r = 0, st}) => (
+  <div style={{position: 'absolute', left: x, top: y, width: w, height: h, overflow: 'hidden', borderRadius: r, ...st}}>
+    <OffthreadVideo muted toneMapped={false} src={staticFile(src)} style={{position: 'absolute', width: 1080 * z, height: 1920 * z, left: w / 2 - fx * z, top: h / 2 - fy * z}} />
+  </div>
+);
+const T: React.FC<{x?: number; y: number; w?: number; s: number; c?: string; p?: number; a?: 'left' | 'center'; st?: React.CSSProperties; children: React.ReactNode}> =
+  ({x = 80, y, w = 880, s, c = SNAIL.caracol, p = 800, a = 'left', st, children}) => (
+    <div style={{position: 'absolute', left: x, top: y, width: w, fontFamily: F, fontSize: s, lineHeight: 1.04, fontWeight: p, letterSpacing: s > 60 ? '-0.025em' : 0, color: c, textAlign: a, ...st}}>{children}</div>
+  );
+const FONDO = `radial-gradient(90% 70% at 50% 45%, ${SNAIL.azul}, ${SNAIL.petroleo} 60%, ${SNAIL.abismo})`;
+const golpe = (t: number, a: number, k = 14) => (t < a ? 0 : k * Math.exp(-(t - a) * 9) * Math.cos((t - a) * 55));
+const Logo: React.FC<{t: number; at: number; y: number; c: string; c2: string}> = ({t, at, y, c, c2}) => { const p = prog(t, at + 0.1, 0.6); return (
+  <Anim sp={{in: at, out: 999, dy: 70, s0: 0.95}} style={{left: 130, top: y, width: 820}}>
+    <div style={{display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 44, fontFamily: F}}>
+      <Img src={staticFile('logos/snail.svg')} style={{width: 210, height: 210, borderRadius: 40, transform: `scale(${0.7 + 0.3 * p}) rotate(${(1 - p) * -8}deg)`}} />
+      <div><div style={{fontWeight: 800, fontSize: 128, lineHeight: 1, letterSpacing: '-0.025em', color: c}}>Snail</div><div style={{marginTop: 14}}><Etiqueta t={t} at={at + 0.35} texto="Diseño e ingeniería" color={c2} /></div></div>
+    </div>
+  </Anim>); };
+
+// ================= 1. PANTALLA PARTIDA =================
+const CALL: [number, number, number, number, string][] = [[432, 1275, 210, 1015, 'Panal'], [490, 1195, 420, 865, 'Puntos'], [590, 1255, 690, 865, 'Barras'], [670, 1235, 870, 1015, 'Flechas']];
+const Digitos: React.FC<{t: number}> = ({t}) => {
+  const st: React.CSSProperties = {fontFamily: F, fontWeight: 800, fontSize: 350, lineHeight: 1, letterSpacing: '-0.03em', color: SNAIL.caracol, fontVariantNumeric: 'tabular-nums'};
+  const B = 51.7;
+  const seis = (u: number): Pose => { const d = Math.max(0, u - B); return {x: 700 * d, y: -1300 * d + 2600 * d * d, s: 1, r: 260 * d, o: 1 - clamp((d - 0.55) / 0.25)}; };
+  const siete = (u: number): Pose => { const p = clamp((u - 51.95) / 0.32), q = u - 52.27; return {x: 0, y: -520 * (1 - p * p) - (q > 0 ? 46 * Math.exp(-q * 7) * Math.abs(Math.sin(q * 11)) : 0), s: 1, o: clamp(p * 4)}; };
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 1175, height: 380}}>
+      <div style={{position: 'absolute', left: 118, top: 0, ...st}}>202</div>
+      {t < B + 0.85 && <MotionBlur pose={seis} style={{left: 748, top: 0, ...st}}>6</MotionBlur>}
+      <MotionBlur pose={siete} style={{left: 748, top: 0, ...st}}>7</MotionBlur>
+    </div>
+  );
+};
+const V1: React.FC = () => {
+  const t = useT(), f = useCurrentFrame();
+  const L = K(t, [[0, 960], [11.6, 640, 1.0], [15.5, 1920, 0.9], [36.6, 1180, 0.8], [41.0, 1920, 0.8], [47.6, 1150, 0.8], [54.4, 1920, 0.8], [56.75, 1020, 0.7]]);
+  const P = K(t, [[0, 0], [19.4, 1100, 0.9], [28.05, 0, 0.8]]);
+  const fy = K(t, [[0, 640], [11.6, 700, 1.0], [15.5, 960, 0.9], [19.4, 760, 0.9], [28.05, 960, 0.8], [36.6, 620, 0.8], [41.0, 960, 0.8], [47.6, 690, 0.8], [54.4, 960, 0.8], [56.75, 610, 0.7]]);
+  const ySub = P > 1 ? lerp(1400, 1065, P / 1100) : L < 1919 ? Math.min(1400, L - 36) : t > 28 && t < 35.3 ? 1435 : 1400;
+  const pi = (pista as unknown as Record<string, any[]>)[String(f)];
+  return (
+    <AbsoluteFill style={{background: SNAIL.abismo, fontFamily: F}}>
+      <Vent src="video.mp4" x={0} y={P} w={1080} h={Math.max(2, L - P)} fy={fy} />
+      {/* panel de abajo */}
+      {L < 1919 && <div style={{position: 'absolute', left: 0, top: L, width: 1080, height: 1300, background: FONDO, overflow: 'hidden'}}>
+        {f < 480 && <Img src={staticFile(`guante/secA/${String(f).padStart(4, '0')}.webp`)} style={{position: 'absolute', left: 0, top: 0, width: 1080}} />}
+        {t > 36 && t < 42 && <>
+          <div style={{position: 'absolute', left: 0, right: 0, top: 330, height: 420, display: 'flex', alignItems: 'flex-end', gap: 14, padding: '0 20px'}}>
+            {Array.from({length: 18}, (_, i) => <div key={i} style={{flex: 1, borderRadius: 10, background: N, height: 40 + 330 * Math.abs(Math.sin(t * (2.6 + (i * 37 % 11) * 0.22) + i * 1.7)) * prog(t, 37.1, 0.6)}} />)}
+          </div>
+          <T y={62} s={150}><Palabras t={t} at={37.1} texto="Octafonic" /></T>
+          <T y={236} s={48} p={600} c={SNAIL.bruma} st={{opacity: prog(t, 38.2, 0.5)}}>Publicidad no paga (todavía)</T></>}
+      </div>}
+      {t > 47.6 && t < 55.4 && <div style={{position: 'absolute', left: 0, top: L - 1150, width: 1080}}><Digitos t={t} /></div>}
+      {t > 56.5 && <Logo t={t} at={57.0} y={1140} c={SNAIL.caracol} c2={SNAIL.bruma} />}
+      <Anim sp={{in: 0.15, out: 2.75, dy: 50, oy: -30, outDur: 0.45}} style={{left: 60, top: 1035, width: 960}}><div style={{fontFamily: F, fontWeight: 800, fontSize: 86, letterSpacing: '-0.025em', color: SNAIL.caracol, textAlign: 'center', lineHeight: 1.05}}>De acá salió un guante</div></Anim>
+      {/* nombres de las texturas */}
+      {CALL.map(([x1, y1, x2, y2, n], i) => { const a = 12.95 + i * 0.22, p = prog(t, a, 0.45) * (1 - prog(t, 15.2, 0.35)); return p > 0.001 && <React.Fragment key={n}>
+        <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1920}><path d={`M${x1} ${y1} L${lerp(x1, x2, p)} ${lerp(y1, y2, p)}`} stroke={N} strokeWidth={6} /><circle cx={x1} cy={y1} r={12 * p} fill={N} /></svg>
+        <div style={{position: 'absolute', left: x2, top: y2, transform: `translate(-50%,-50%) scale(${lerp(0.6, 1, p)})`, opacity: clamp(p * 1.6 - 0.4), background: SNAIL.caracol, color: SNAIL.petroleo, borderRadius: 99, padding: '10px 28px', fontFamily: F, fontWeight: 700, fontSize: 42}}>{n}</div></React.Fragment>; })}
+      {/* panel de arriba: ensayo */}
+      {P > 1 && <div style={{position: 'absolute', left: 0, top: P - 1100, width: 1080, height: 1100, background: FONDO, overflow: 'hidden'}}>
+        <div style={{position: 'absolute', left: 80, top: 262, opacity: 1 - prog(t, 24.1, 0.35)}}><Etiqueta t={t} at={20.2} texto="Ensayo de impacto" color={SNAIL.bruma} /></div>
+        {f >= 582 && f < 858 && <Img src={staticFile(`guante/secB/${String(f).padStart(4, '0')}.webp`)} style={{position: 'absolute', left: 0, top: 0, width: 1080, clipPath: f < 735 ? 'inset(24px 0 0 0)' : undefined}} />}
+        <T x={600} y={250} w={420} s={150} st={{opacity: prog(t, 23.75, 0.4) * (1 - prog(t, 25.35, 0.35)), transform: `scale(${lerp(0.8, 1, prog(t, 23.75, 0.4))})`}}>2 m</T>
+        <T x={560} y={250} w={420} s={58} st={{opacity: prog(t, 25.65, 0.45)}}>¿Cuánta energía llega al nudillo?</T>
+      </div>}
+      {/* micro agujeritos, seguidos sobre el guante */}
+      {pi && t > 32 && t < 35.0 && <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1920}>{[0, 1, 2, 3].map((k) => { const p = prog(t, 32.2 + k * 0.16, 0.4), o = 1 - prog(t, 34.55, 0.35); return <circle key={k} cx={pi[k][0]} cy={pi[k][1]} r={74 * pi[4] * lerp(1.7, 1, p)} fill="none" stroke={SNAIL.caracol} strokeWidth={8} opacity={p * o} />; })}</svg>}
+      <Subs t={t} g={G1} y={ySub} hasta={56.85} />
+    </AbsoluteFill>
+  );
+};
+
+// ================= 2. LA BOLA QUE CAE =================
+const Y0 = 330, Y1 = 1425, T0 = 0.5, TP = 51.65, TC = 52.95;
+const alt = (t: number) => clamp((t - T0) / (TP - T0));
+const bolaPos = (t: number): {x: number; y: number} | null => {
+  if (t < TP) return {x: 190, y: lerp(Y0, Y1, alt(t))};
+  const u = t - TP; if (u < 0.45) return {x: 190 + 410 * (u / 0.45), y: Y1 - 1750 * Math.pow(u / 0.45, 0.85)};
+  if (t < TC - 0.42) return null;
+  if (t < TC) { const p = (t - TC + 0.42) / 0.42; return {x: 600, y: lerp(-160, 428, p * p)}; }
+  const q = t - TC; return q < 1 ? {x: 600 - 760 * q, y: 428 - 620 * q + 1500 * q * q} : null;
+};
+const TAGS: [number, number, string, string?][] = [[14.7, 18.4, 'Nico todavía no se enteró'], [22.0, 25.4, 'Sí, es esta bola'], [37.0, 41.0, 'Suena Octafonic', 'Publicidad no paga (todavía)'], [44.4, 48.2, 'Falta poco, Nico']];
+const Rayos: React.FC<{t: number; at: number; x: number; y: number; ang: number[]; r?: number}> = ({t, at, x, y, ang, r = 200}) => {
+  const p = clamp((t - at) / 0.42); if (t < at || p >= 1) return null; const e = 1 - Math.pow(1 - p, 3);
+  return <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1920}>{ang.map((g) => { const a = (g * Math.PI) / 180, r1 = r * (0.6 + e * 0.9), r2 = r * (0.95 + e * 1.0); return <line key={g} x1={x + r1 * Math.cos(a)} y1={y + r1 * Math.sin(a)} x2={x + r2 * Math.cos(a)} y2={y + r2 * Math.sin(a)} stroke={SNAIL.caracol} strokeWidth={20 * (1 - p)} strokeLinecap="round" />; })}</svg>;
+};
+const V2: React.FC = () => {
+  const t = useT(), b = bolaPos(t), b2 = bolaPos(t - 0.5 / 30), gol = golpe(t, TP) + golpe(t, TC, 20);
+  const z = K(t, [[0, 1], [31.6, 1.09, 0.8], [35.0, 1, 0.6], [50.2, 1.0], [53.5, 1.07, 0.7]]) + (Math.abs(gol) > 0.05 ? 0.03 * Math.exp(-(t - (t < TC ? TP : TC)) * 7) : 0);
+  const m = 2 * (1 - alt(t)), txt = m.toFixed(2).replace('.', ','), reg = 1 - prog(t, TP + 0.15, 0.5), ent = prog(t, 0, 0.5);
+  const tag = TAGS.find(([a, c]) => t >= a && t < c + 0.45), pt = tag ? prog(t, tag[0], 0.5) * (1 - prog(t, tag[1], 0.4)) : 0;
+  const ySub = t < 42.9 ? 1400 : t < TP ? 1110 : 1375;
+  const v = b && b2 ? Math.hypot(b.x - b2.x, b.y - b2.y) : 0;
+  return (
+    <AbsoluteFill style={{background: SNAIL.abismo, fontFamily: F}}>
+      <AbsoluteFill style={{transform: `translate(${gol * 0.5}px, ${gol}px) scale(${z})`, transformOrigin: '540px 620px'}}><Vent src="video.mp4" x={0} y={0} w={1080} h={1920} fy={960} /></AbsoluteFill>
+      <AbsoluteFill style={{opacity: reg * ent}}>
+        <div style={{position: 'absolute', left: 0, top: 0, width: 380, height: 1920, background: 'linear-gradient(90deg, rgba(2,31,45,.72), transparent)'}} />
+        <svg style={{position: 'absolute', left: 0, top: 0}} width={400} height={1920}>
+          <line x1={90} x2={90} y1={Y0} y2={lerp(Y0, Y1, prog(t, 0.05, 0.9))} stroke={SNAIL.bruma} strokeWidth={5} />
+          {Array.from({length: 21}, (_, k) => prog(t, 0.05, 0.9) >= k / 20 - 0.01 && <line key={k} x1={90} x2={k % 5 ? 108 : 130} y1={lerp(Y0, Y1, k / 20)} y2={lerp(Y0, Y1, k / 20)} stroke={k / 20 < alt(t) ? N : SNAIL.bruma} strokeWidth={5} />)}
+          <line x1={90} x2={90} y1={Y0} y2={lerp(Y0, Y1, alt(t))} stroke={N} strokeWidth={7} />
+        </svg>
+      </AbsoluteFill>
+      <Rayos t={t} at={TP} x={260} y={1390} ang={[-90, -55, -20, 15, 50, 90, 130, 165, 200, 235]} />
+      <Rayos t={t} at={TC} x={600} y={610} r={270} ang={[-20, 5, 30, 150, 175, 200]} />
+      {b && v > 14 && <svg style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1920}><line x1={b.x} y1={b.y} x2={b.x - (b.x - b2!.x) * 4} y2={b.y - (b.y - b2!.y) * 4} stroke={SNAIL.caracol} strokeWidth={110} strokeLinecap="round" opacity={0.25} /></svg>}
+      {b && <Img src={G('bola')} style={{position: 'absolute', left: b.x - 95, top: b.y - 95, width: 190, transform: `scale(${t < TP ? lerp(0.5, 1, ent) : 1})`, opacity: ent}} />}
+      {t < TP + 0.6 && b && t < TP && <div style={{position: 'absolute', left: 292, top: b.y - 44, opacity: ent, background: SNAIL.petroleo, color: SNAIL.caracol, borderRadius: 30, padding: '12px 30px', fontFamily: F, fontWeight: 800, fontSize: 56, lineHeight: 1.12, boxShadow: '0 12px 30px rgba(2,31,45,.35)'}}>
+        <span style={{fontVariantNumeric: 'tabular-nums'}}>{txt} m</span>
+        {tag && <div style={{overflow: 'hidden', height: pt * (tag[3] ? 112 : 62), width: lerp(190, tag[3] ? 505 : tag[2].length * 21.5, pt), whiteSpace: 'nowrap'}}>
+          <div style={{fontSize: 42, fontWeight: 700, paddingTop: 8, opacity: clamp(pt * 2 - 1)}}>{tag[2]}</div>{tag[3] && <div style={{fontSize: 33, fontWeight: 600, paddingTop: 6, color: SNAIL.bruma, opacity: clamp(pt * 2 - 1)}}>{tag[3]}</div>}
+        </div>}
+      </div>}
+      <Anim sp={{in: 0.35, out: 4.2, dy: 80, oy: 50, outDur: 0.45}} style={{left: 80, top: 1110, width: 860}}><div style={{background: SNAIL.marino, borderRadius: 22, padding: '32px 40px', fontFamily: F, fontWeight: 800, fontSize: 80, lineHeight: 1.06, letterSpacing: '-0.025em', color: SNAIL.caracol}}>Esta bola va a caer<br />en el puño de Nico</div></Anim>
+      <Anim sp={{in: TP, out: 54.05, inDur: 0.25, dy: 0, s0: 1.5, outDur: 0.35, oy: -50}} style={{left: 60, top: 1140, width: 940}}><T x={0} y={0} w={940} s={200} a="center" st={{position: 'relative', textShadow: '0 6px 40px rgba(2,31,45,.9)'}}>0,00 m</T></Anim>
+      <Anim sp={{in: 54.45, out: 56.6, dy: 70, outDur: 0.35, oy: -40}} style={{left: 60, top: 1140, width: 940}}><T x={0} y={0} w={940} s={200} a="center" st={{position: 'relative', textShadow: '0 6px 40px rgba(2,31,45,.9)'}}>2027</T></Anim>
+      <Cierre t={t} at={56.95} />
+      <Subs t={t} g={G1} y={ySub} hasta={56.9} />
+    </AbsoluteFill>
+  );
+};
+
+// ================= 3. EL CASTING =================
+const NOM = ['Panal', 'Puntos', 'Barras', 'Flechas'], ORDEN = [0, 2, 3, 1];
+const Tex: React.FC<{i: number; w: number; st?: React.CSSProperties}> = ({i, w, st}) => <div style={{width: w, height: w, overflow: 'hidden', position: 'relative', ...st}}><Img src={G('tex')} style={{position: 'absolute', height: w, width: w * 4, left: -w * i, top: 0}} /></div>;
+const Ficha: React.FC<{t: number; i: number; ini: number; fin: number; no?: number; si?: number}> = ({t, i, ini, fin, no = 999, si = 999}) => {
+  const pn = prog(t, no, 0.3), ps = prog(t, si, 0.45), c = ps > 0.5;
+  return (
+    <Anim sp={{in: ini, out: fin, inDur: 0.55, dy: 110, s0: 0.9, oy: -60, outDur: 0.4}} style={{left: 80 + (i % 2) * 460, top: 250 + Math.floor(i / 2) * 466, width: 420, height: 440}}>
+      <div style={{position: 'relative', width: 420, height: 440, borderRadius: 26, background: '#fff', overflow: 'hidden', boxShadow: '0 16px 40px rgba(4,48,68,.16)', transform: `scale(${1 + 0.05 * Math.sin(Math.PI * clamp((t - si) / 0.5))})`}}>
+        <div style={{position: 'absolute', inset: 0, background: SNAIL.marino, clipPath: `inset(${100 - ps * 100}% 0 0 0)`}} />
+        <Tex i={i} w={290} st={{position: 'absolute', left: 65, top: 14, filter: `grayscale(${pn})`, opacity: 1 - pn * 0.65}} />
+        <T x={30} y={314} w={360} s={56} c={c ? SNAIL.caracol : SNAIL.petroleo} a="center" st={{opacity: 1 - pn * 0.5}}>{NOM[i]}</T>
+        <div style={{position: 'absolute', left: 0, width: 420, top: 384, textAlign: 'center', ...mono, fontSize: 26, color: c ? SNAIL.caracol : SNAIL.oleaje}}>{c ? 'Contratados' : `Candidata ${i + 1}`}</div>
+      </div>
+      {t >= no && <div style={{position: 'absolute', left: 14, top: 128, width: 392, transform: `rotate(-9deg) scale(${lerp(1.8, 1, pn)})`, opacity: clamp(pn * 2), background: SNAIL.petroleo, color: SNAIL.caracol, borderRadius: 12, padding: '17px 0', textAlign: 'center', fontFamily: F, fontWeight: 700, fontSize: 44}}>Te llamamos</div>}
+    </Anim>
+  );
+};
+const IMP = [24.55, 25.85, 27.15, 28.45]; // golpes de la bola; el último cae con "dos metros"
+const Prueba: React.FC<{t: number}> = ({t}) => {
+  const k = Math.max(0, IMP.findIndex((x, i) => t < (i < 3 ? x + 0.5 : 99))), at = IMP[k], d = t - at;
+  const yR = 645, sq = d > 0 ? 0.09 * Math.exp(-d * 7) * Math.cos(d * 24) : 0;
+  let yb: number | null = null; if (d > -0.4 && d <= 0) { const p = (d + 0.4) / 0.4; yb = lerp(-140, yR, p * p); } else if (d > 0) yb = k < 3 ? yR - 1750 * d : yR - 150 * 4 * clamp(d / 0.5) * (1 - clamp(d / 0.5));
+  return (
+    <>
+      <Anim sp={{in: 23.1, out: 31.2, dy: 60, oy: -40, outDur: 0.4}} style={{left: 80, top: 290, width: 440}}><T x={0} y={0} w={440} s={80} c={SNAIL.petroleo} st={{position: 'relative'}}>Prueba de ingreso: bola desde 2 m</T></Anim>
+      {IMP.map((a, i) => { const ini = i ? a - 0.78 : 23.5, fin = i < 3 ? a + 0.4 : 31.2; return (
+        <React.Fragment key={i}>
+          <Anim sp={{in: ini, out: fin, inDur: i ? 0.36 : 0.6, dx: 480, dy: 0, ox: i < 3 ? -260 : 0, oy: i < 3 ? 0 : -40, outDur: 0.26}} style={{left: 490, top: 700, width: 480, transformOrigin: '50% 100%'}}>
+            <Tex i={ORDEN[i]} w={480} st={{transform: k === i ? `scale(${1 + sq * 0.6}, ${1 - sq})` : undefined, transformOrigin: '50% 95%'}} /></Anim>
+          <Anim sp={{in: ini + 0.05, out: fin, inDur: 0.3, dy: 40, oy: -30, outDur: 0.22}} style={{left: 80, top: 850, width: 440}}><T x={0} y={0} w={440} s={96} c={SNAIL.oleaje} st={{position: 'relative'}}>{NOM[ORDEN[i]]}</T></Anim>
+        </React.Fragment>); })}
+      <Anim sp={{in: 29.1, out: 31.2, dy: 40, oy: -40, outDur: 0.4}} style={{left: 80, top: 965, width: 440}}><T x={0} y={0} w={440} s={48} p={600} c={SNAIL.petroleo} st={{position: 'relative'}}>El jurado delibera</T></Anim>
+      {IMP.map((a, i) => { const p = clamp((t - a) / 0.5); return t > a && p < 1 && <svg key={i} style={{position: 'absolute', left: 0, top: 0}} width={1080} height={1200}>{[0, 1, 2].map((j) => <path key={j} d={`M${585 - (j + p) * 34} 690 q -22 38 -8 76 M${875 + (j + p) * 34} 690 q 22 38 8 76`} fill="none" stroke={SNAIL.oleaje} strokeWidth={11} strokeLinecap="round" opacity={(1 - p) * (1 - j * 0.25)} />)}</svg>; })}
+      {yb != null && t < 31.3 && <Img src={G('bola')} style={{position: 'absolute', left: 625, top: yb - 105 - prog(t, 30.9, 0.4) * 900, width: 210}} />}
+    </>
+  );
+};
+const V3: React.FC = () => {
+  const t = useT(), g = golpe(t, 50.85, 18);
+  const y = K(t, [[0, 530], [14.8, 1196, 0.9], [22.6, 1240, 0.7], [31.3, 1196, 0.6], [35.95, 560, 0.9], [41.9, 250, 0.8], [43.5, 560, 0.8]]);
+  const fy = K(t, [[0, 1000], [3.4, 720], [14.8, 790, 0.9], [22.6, 760, 0.7], [31.7, 1010], [34.667, 620], [35.95, 760, 0.9], [41.9, 880, 0.8], [43.5, 760, 0.8]]);
+  const fx = K(t, [[0, 590], [3.4, 540]]);
+  return (
+    <AbsoluteFill style={{background: SNAIL.caracol, fontFamily: F}}>
+      <Vent src="video3.mp4" x={50 + g * 0.6} y={y + g} w={980} h={1870 - y} r={44} fx={fx} fy={fy} />
+      <Anim sp={{in: 0.02, out: 3.02, inDur: 0.35, dy: 40, oy: -40, outDur: 0.35}} style={{left: 80, top: 266, width: 920}}><T x={0} y={0} w={920} s={108} c={SNAIL.petroleo} st={{position: 'relative'}}>Cuatro texturas.<br />Un solo puesto.</T></Anim>
+      <Anim sp={{in: 3.55, out: 14.5, dy: 60, oy: -60, outDur: 0.45}} style={{left: 80, top: 262, width: 900}}><Etiqueta t={t} at={3.7} texto="Se busca" color={SNAIL.oleaje} /><T x={0} y={0} w={900} s={92} c={SNAIL.petroleo} st={{position: 'relative', marginTop: 14}}>Textura para cuidar nudillos</T></Anim>
+      {[0, 1, 2, 3].map((i) => <Ficha key={i} t={t} i={i} ini={15.3 + i * 0.35} fin={22.45} />)}
+      <Prueba t={t} />
+      {[0, 1, 2, 3].map((i) => <Ficha key={'b' + i} t={t} i={i} ini={31.6 + i * 0.08} fin={35.75} no={[32.55, 999, 32.85, 33.15][i]} si={i === 1 ? 33.6 : 999} />)}
+      <Anim sp={{in: 36.45, out: 41.65, dy: 60, oy: -60, outDur: 0.45}} style={{left: 80, top: 262, width: 900}}><Etiqueta t={t} at={36.6} texto="Recursos Humanos recomienda" color={SNAIL.oleaje} /><T x={0} y={0} w={900} s={140} c={SNAIL.petroleo} st={{position: 'relative', marginTop: 8}}>Octafonic</T><T x={0} y={0} w={900} s={46} p={600} c={SNAIL.oleaje} st={{position: 'relative', marginTop: 8, opacity: prog(t, 37.4, 0.5)}}>Publicidad no paga (todavía)</T></Anim>
+      {t < 50.85 ? <Anim sp={{in: 44.0, out: 99, dy: 60}} style={{left: 80, top: 300, width: 920}}><T x={0} y={0} w={920} s={128} c={SNAIL.petroleo} st={{position: 'relative'}}>Casting 2026</T>
+        {t > 46 && <div style={{position: 'absolute', left: 560, top: 146, padding: '14px 34px', borderRadius: 12, background: SNAIL.marino, color: SNAIL.caracol, fontFamily: F, fontWeight: 700, fontSize: 52, transform: `rotate(-7deg) scale(${lerp(1.8, 1, prog(t, 46, 0.3))})`, opacity: clamp(prog(t, 46, 0.3) * 2)}}>Cerrado</div>}</Anim>
+        : <MotionBlur pose={(u) => { const d = Math.max(0, u - 50.85); return {x: 120 * d, y: -1500 * d, s: 1, r: -40 * d, o: 1 - clamp((d - 0.25) / 0.15)}; }} style={{left: 80, top: 300, width: 920}}><T x={0} y={0} w={920} s={128} c={SNAIL.petroleo} st={{position: 'relative'}}>Casting 2026</T></MotionBlur>}
+      <Anim sp={{in: 51.2, out: 55.55, inDur: 0.45, dy: 90, s0: 0.85, oy: -50, outDur: 0.35}} style={{left: 80, top: 262, width: 900}}><Etiqueta t={t} at={51.4} texto="Próximo casting" color={SNAIL.oleaje} /><T x={0} y={0} w={900} s={210} c={SNAIL.petroleo} st={{position: 'relative', marginTop: 4}}>2027</T></Anim>
+      <Logo t={t} at={56.0} y={290} c={SNAIL.petroleo} c2={SNAIL.oleaje} />
+      <Subs t={t} g={G3} y={t < 3.4 ? 1400 : 1425} hasta={56.3} />
+    </AbsoluteFill>
+  );
+};
+export const Versiones: React.FC = () => <>{([['V1', V1, 1776], ['V2', V2, 1776], ['V3', V3, 1751]] as const).map(([n, X, d]) => <Composition key={n} id={n} component={X} durationInFrames={d} fps={30} width={1080} height={1920} />)}</>;
