@@ -25,7 +25,13 @@ mdb = re.search(r"MUSICA_DB\s*=\s*(-?[\d.]+)", meta)
 if os.path.exists(mus) and mdb:
     dur = float(re.search(r'"dur":\s*([\d.]+)', open(os.path.join(RAIZ, "src", "meta.json")).read()).group(1))
     ins += ["-i", mus]
-    fl.append(f"[{n_in}:a]aresample=48000,aformat=channel_layouts=stereo,volume={mdb.group(1)}dB,"
+    # MUSICA_SUBE = [t, dB] (opcional): desde t la música sube a ese volumen (tramo sin voz), con 1 s de rampa.
+    sube = re.search(r"MUSICA_SUBE[^=\n]*=\s*\[([\d.]+),\s*(-?[\d.]+)\]", meta)
+    vol = f"{mdb.group(1)}dB"
+    if sube:
+        t0, v0, v1 = float(sube.group(1)), 10 ** (float(mdb.group(1)) / 20), 10 ** (float(sube.group(2)) / 20)
+        vol = f"'{v0:.5f}+({v1:.5f}-{v0:.5f})*clip(t-{t0},0,1)':eval=frame"
+    fl.append(f"[{n_in}:a]aresample=48000,aformat=channel_layouts=stereo,volume={vol},"
               f"afade=t=in:d=0.6,afade=t=out:st={max(0, dur - 1.8):.2f}:d=1.8[mus]")
     m += "[mus]"
     n_in += 1
