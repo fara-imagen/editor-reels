@@ -14,3 +14,4 @@
 - Logo roto en la vista previa publicada: staticFile() no resuelve dentro del Artifact. Los logos van incrustados en base64 (sistemas/<nombre>/logo.ts).
 - Desfase audio/labios que crece en cada corte: con ffmpeg -ss/-to el video de cada tramo dura más que el audio y el concat los desalinea. Cortar a 30 fps con duración exacta en cuadros y el audio con apad+atrim a esa duración (ver reels/fondo-blanco/cortes.py).
 - Video HDR de iPhone (color_transfer arib-std-b67): sin convertir queda lavado y con tonemap queda naranja y saturado. Va bien convertir solo los primarios bt2020 a bt709, dejando la curva como está (ver reels/snl-mate-rutero/preparar_video.sh.txt).
+- Voz "como con los oídos tapados": afftdn fuerte (nr=18) + compresor apagan la voz. Matías pide mejoras de audio mínimas: audio original, solo volumen y tope de picos (ver reels/snl-brindis/armar.sh).
