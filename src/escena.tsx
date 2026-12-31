@@ -1,121 +1,96 @@
-// Despedida de año 2026: el caracol del logo recorre una línea de 2026 a 2027 y llega en la placa final.
-import React from 'react';
-import {useT, Anim, Palabras, MotionBlur, prog, lerp, clamp, EMOVE} from './kit';
+// Brindis de fin de año 2026: los números son copas. El 26 se vacía, el 27 se llena, y en la placa se llena el 2027.
+import React, {useId} from 'react';
+import {useT, Anim, Palabras, prog, lerp, clamp} from './kit';
 import {TEMA} from './tema';
 import {SNAIL} from '../sistemas/snail/tema';
 import {CARACOL} from './caracol';
 
 export const Detras: React.FC = () => null;
+export const VARIANTE: 'A' | 'B' = 'A';
 
-const PLACA = 28.62;   // termina "Saludos" y sube la placa
-const LLEGA = 30.3;    // el caracol toca el 2027
-const X0 = 100, X1 = 940;
+const FOTOS_FIN = 63.43; // termina la última foto y sube la placa
 
-const Caracol: React.FC<{ancho: number; t: number}> = ({ancho, t}) => {
-  const paso = t < LLEGA ? Math.sin(t * 4.2) * 0.035 * (1 - prog(t, LLEGA - 0.5, 0.5)) : 0;
-  return (
-    <svg viewBox="20 36 126 82" style={{width: ancho, display: 'block', transform: `scaleX(${1 + paso})`, transformOrigin: '100% 100%',
-      filter: 'drop-shadow(0 2px 8px rgba(2,31,45,0.6))'}}>
-      <path d={CARACOL} fill={SNAIL.caracol} />
-    </svg>
-  );
-};
+// Número como copa: contorno fijo y líquido adentro con superficie ondulada y burbujas. nivel: 0 vacío, 1 lleno.
+const Copa: React.FC<{texto: string; tam: number; ancho: number; nivel: number; t: number; liquido?: string}> =
+  ({texto, tam, ancho, nivel, t, liquido = SNAIL.caracol}) => {
+    const id = 'c' + useId().replace(/[^a-zA-Z0-9]/g, '');
+    const alto = tam * 0.86, base = tam * 0.78, tope = base - tam * 0.72;
+    const y = lerp(base + 14, tope - 14, nivel);
+    const mov = 10 * Math.sin(Math.PI * clamp(nivel)) + 1;
+    let d = `M-60 ${alto + 20}`;
+    for (let x = -60; x <= ancho + 60; x += 20) d += ` L${x} ${(y + Math.sin(x / 55 + t * 5) * mov).toFixed(1)}`;
+    d += ` L${ancho + 60} ${alto + 20} Z`;
+    const letra = {fontFamily: TEMA.fuente, fontWeight: 800, fontSize: tam, letterSpacing: '-0.03em'} as React.CSSProperties;
+    return (
+      <svg width={ancho} height={alto} viewBox={`0 0 ${ancho} ${alto}`} style={{display: 'block', overflow: 'visible'}}>
+        <defs><clipPath id={id}><text x={ancho / 2} y={base} textAnchor="middle" style={letra}>{texto}</text></clipPath></defs>
+        <g clipPath={`url(#${id})`}>
+          <rect x={-60} width={ancho + 120} height={alto} fill="rgba(2,31,45,0.78)" />
+          <path d={d} fill={liquido} />
+          {Array.from({length: 26}, (_, i) => {
+            const v = 60 + (i * 37) % 70, cx = ((i * 0.618) % 1) * ancho, rec = Math.max(1, base - y);
+            const cy = base - ((t * v + i * 53) % rec);
+            return <circle key={i} cx={cx + Math.sin(t * 3 + i) * 4} cy={cy} r={3 + (i % 4) * 1.6} fill={SNAIL.brillo} opacity={0.55 * clamp((cy - y) / 20)} />;
+          })}
+        </g>
+        <text x={ancho / 2} y={base} textAnchor="middle" style={letra} fill="none" stroke={SNAIL.caracol} strokeWidth={5} strokeLinejoin="round">{texto}</text>
+      </svg>
+    );
+  };
 
-const Fondo: React.FC = () => {
-  const t = useT();
-  const p = prog(t, PLACA, 0.6);
-  return (
-    <>
-      <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: 900, opacity: prog(t, 0.1, 0.5),
-        background: 'linear-gradient(transparent, rgba(2,31,45,0.3) 60%)'}} />
-      {p > 0 && <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - p) * 100}%)`,
-        background: `radial-gradient(75% 55% at 15% 8%, rgba(86,148,170,0.55), transparent 70%), radial-gradient(90% 60% at 100% 100%, rgba(6,80,113,0.8), transparent 70%), ${SNAIL.abismo}`}} />}
-    </>
-  );
-};
-
-// Línea 2026 → 2027 con el caracol. En la placa sube y crece sin desaparecer nunca.
-const Pista: React.FC = () => {
-  const t = useT();
-  const o = prog(t, 0.2, 0.6);
-  const m = prog(t, PLACA + 0.25, 1.0, EMOVE);
-  const av = t < PLACA ? 0.1 + 0.74 * clamp((t - 0.4) / (PLACA - 0.4)) : lerp(0.84, 1, prog(t, PLACA, LLEGA - PLACA, EMOVE));
-  const x = lerp(X0, X1, av), y = lerp(1440, 1290, m), w = lerp(100, 220, m);
-  const lab: React.CSSProperties = {position: 'absolute', top: y + 22, fontFamily: SNAIL.mono, fontWeight: 500, fontSize: 28,
-    letterSpacing: '0.12em', color: SNAIL.caracol, textShadow: '0 1px 8px rgba(2,31,45,0.7)', opacity: 1 - prog(t, PLACA, 0.4)};
-  return (
-    <div style={{position: 'absolute', inset: 0, opacity: o}}>
-      <div style={{position: 'absolute', left: X0, top: y, width: X1 - X0, height: 4, borderRadius: 9, background: 'rgba(240,242,242,0.35)'}} />
-      <div style={{position: 'absolute', left: X0, top: y, width: x - X0, height: 4, borderRadius: 9, background: SNAIL.caracol}} />
-      <div style={{position: 'absolute', left: x - w * 0.97, top: y - w * 0.64}}><Caracol ancho={w} t={t} /></div>
-      <div style={{...lab, left: X0}}>2026</div>
-      <div style={{...lab, left: X1 - 78}}>2027</div>
-    </div>
-  );
-};
-
-// 1. "Se va el 2026 y arranca el 2027": el 6 se cae y entra el 7.
+// "Se nos va el 26. Viene el 27."
 const Cambio: React.FC = () => {
   const t = useT();
-  const at = 3.0;
-  const ot = (a: number, b: number) => prog(t, a, 0.35) * (1 - prog(t, b, 0.25));
-  const cae = clamp((t - at) / 0.75);
-  const s7 = prog(t, at + 0.1, 0.45);
+  const pasa = prog(t, 10.45, 0.45);
+  const cap = (o: number): React.CSSProperties => ({position: 'absolute', inset: 0, opacity: o});
   return (
-    <Anim sp={{in: 0.15, out: 4.1, dy: 40, oy: 30, outDur: 0.35}} style={{left: 100, width: 840, top: 1120, textAlign: 'center', color: SNAIL.caracol}}>
-      <div style={{position: 'relative', height: 66, fontWeight: 700, fontSize: 54, textShadow: TEMA.subs.sombra}}>
-        <div style={{position: 'absolute', inset: 0, opacity: ot(0.2, 2.25)}}>Se va el</div>
-        <div style={{position: 'absolute', inset: 0, opacity: ot(2.45, 99)}}>Arranca el</div>
+    <Anim sp={{in: 8.35, out: 12.55, dy: 40, oy: 30, inDur: 0.45, outDur: 0.4}} style={{left: 190, width: 700, top: 1070, textAlign: 'center', color: SNAIL.caracol,
+      filter: 'drop-shadow(0 4px 22px rgba(2,31,45,0.6))'}}>
+      <div style={{position: 'relative', height: 74, fontWeight: 700, fontSize: 58, textShadow: TEMA.subs.sombra}}>
+        <div style={cap(1 - prog(t, 10.3, 0.3))}>Se nos va el</div>
+        <div style={cap(prog(t, 10.65, 0.3))}>Viene el</div>
       </div>
-      <div style={{fontWeight: 800, fontSize: 190, lineHeight: 1, letterSpacing: '-0.03em', textShadow: '0 4px 30px rgba(2,31,45,0.65)',
-        opacity: prog(t, 0.75, 0.45), whiteSpace: 'nowrap'}}>
-        202<span style={{position: 'relative', display: 'inline-block', width: '0.6em', height: '1em', verticalAlign: 'top'}}>
-          <span style={{position: 'absolute', left: 0, top: 0, transformOrigin: '80% 90%', opacity: 1 - clamp((cae - 0.6) / 0.4),
-            transform: `translate(${cae * 90}px, ${cae * cae * 330}px) rotate(${cae * 85}deg)`}}>6</span>
-          <span style={{position: 'absolute', left: 0, top: 0, opacity: clamp(s7 * 2), transform: `translateY(${(1 - s7) * -70}px)`}}>7</span>
-        </span>
+      <div style={{position: 'relative', height: 300}}>
+        <div style={{...cap(1 - pasa), transform: `translateX(${-90 * pasa}px)`}}><Copa texto="26" tam={340} ancho={700} t={t} nivel={1 - prog(t, 8.95, 1.35)} /></div>
+        <div style={{...cap(pasa), transform: `translateX(${90 * (1 - pasa)}px)`}}><Copa texto="27" tam={340} ancho={700} t={t} nivel={prog(t, 10.75, 1.2)} /></div>
       </div>
     </Anim>
   );
 };
 
-// 2. "hace exactamente 20 años": en el techo, zona libre arriba de la cabeza.
-const Veinte: React.FC = () => {
-  const t = useT();
-  return (
-    <Anim sp={{in: 7.8, out: 11.0, dy: -40, oy: -30}} style={{left: 100, top: 244, display: 'flex', alignItems: 'center', gap: 24, color: SNAIL.petroleo}}>
-      <div style={{fontWeight: 800, fontSize: 170, lineHeight: 0.86, letterSpacing: '-0.04em'}}>20</div>
-      <div style={{fontWeight: 700, fontSize: 54, lineHeight: 1.1}}>
-        <div><Palabras t={t} at={8.45} texto="años a paso" /></div>
-        <div><Palabras t={t} at={8.75} texto="de caracol" /></div>
-      </div>
-    </Anim>
-  );
-};
-
-// 3. "obviamente muchos más": cartel, recién cuando la cámara vuelve a Nico.
-const Cartel: React.FC = () => (
-  <Anim sp={{in: 16.0, out: 19.1, dy: -36, s0: 0.95, oy: -30}} style={{left: 74, top: 250}}>
-    <div style={{background: SNAIL.petroleo, color: SNAIL.caracol, borderRadius: 16, padding: '18px 26px', fontWeight: 700, fontSize: 38, lineHeight: 1.14,
-      boxShadow: '0 14px 34px rgba(2,31,45,0.3)', whiteSpace: 'nowrap'}}>El resto no entró<br />en el estante</div>
-  </Anim>
-);
-
-// Placa final
 const Placa: React.FC = () => {
   const t = useT();
-  if (t < PLACA) return null;
+  const p = prog(t, FOTOS_FIN - 0.4, 0.55);
+  if (p <= 0) return null;
+  const a = FOTOS_FIN;
+  const B = (VARIANTE as string) === 'B';
   return (
-    <div style={{position: 'absolute', left: 100, top: 560, color: SNAIL.caracol}}>
-      <div style={{fontWeight: 600, fontSize: 68, lineHeight: 1.15, color: SNAIL.bruma}}><Palabras t={t} at={29.05} texto="Snail les desea un" /></div>
-      <div style={{marginTop: 18, marginLeft: -8, fontWeight: 800, fontSize: 236, lineHeight: 0.92, letterSpacing: '-0.04em'}}>
-        <div><Palabras t={t} at={29.45} texto="feliz" /></div>
-        <div><Palabras t={t} at={29.6} texto="2027" /></div>
+    <div style={{position: 'absolute', inset: 0, transform: `translateY(${(1 - p) * 100}%)`, color: SNAIL.caracol, overflow: 'hidden',
+      background: `radial-gradient(75% 55% at 15% 8%, rgba(86,148,170,0.55), transparent 70%), radial-gradient(90% 60% at 100% 100%, rgba(6,80,113,0.8), transparent 70%), ${SNAIL.abismo}`}}>
+      {Array.from({length: 34}, (_, i) => {
+        const v = 90 + (i * 47) % 130, r = 4 + (i % 5) * 3;
+        const y = 1980 - ((t * v + i * 211) % 2060);
+        return <div key={i} style={{position: 'absolute', left: ((i * 0.618) % 1) * 1080 + Math.sin(t * 1.6 + i) * 12, top: y, width: r * 2, height: r * 2,
+          borderRadius: 99, border: `2px solid ${SNAIL.bruma}`, opacity: 0.28}} />;
+      })}
+      <div style={{position: 'absolute', left: 80, width: 880, top: 560, textAlign: 'center'}}>
+        <div style={{fontWeight: 700, fontSize: 96, lineHeight: 1.1}}><Palabras t={t} at={a + 0.2} texto={B ? 'Feliz' : 'Un buen'} /></div>
+        <div style={{marginTop: 6, opacity: prog(t, a + 0.3, 0.4)}}><Copa texto="2027" tam={366} ancho={880} t={t} nivel={prog(t, a + 0.5, 1.8)} /></div>
+        <div style={{fontWeight: 700, fontSize: B ? 66 : 96, lineHeight: 1.1, marginTop: B ? 26 : 6}}><Palabras t={t} at={a + 0.9} texto={B ? 'La industria es soberanía' : 'para todos'} /></div>
+        <div style={{marginTop: 130, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 26, opacity: prog(t, a + 1.7, 0.6)}}>
+          <svg viewBox="20 36 126 82" style={{width: 150}}><path d={CARACOL} fill={SNAIL.caracol} /></svg>
+          <span style={{fontWeight: 800, fontSize: 76, letterSpacing: '-0.02em'}}>Snail</span>
+        </div>
       </div>
-      <div style={{position: 'absolute', top: 764, left: 0, whiteSpace: 'nowrap', fontWeight: 600, fontSize: 46, color: SNAIL.bruma}}>
-        <Palabras t={t} at={LLEGA + 0.05} texto="Lento, pero llegamos" /></div>
     </div>
   );
 };
 
-export const Delante: React.FC = () => (<><Fondo /><Cambio /><Veinte /><Cartel /><Pista /><Placa /></>);
+// Sombra suave abajo para que se lean los subtítulos sobre la camisa; se va antes de las fotos.
+const Sombra: React.FC = () => {
+  const t = useT();
+  return <div style={{position: 'absolute', left: 0, right: 0, top: 980, bottom: 0, opacity: prog(t, 4.6, 0.6) * (1 - prog(t, 47.4, 0.5)),
+    background: 'linear-gradient(transparent, rgba(2,31,45,0.5) 30%, rgba(2,31,45,0.42) 60%, rgba(2,31,45,0.25))'}} />;
+};
+
+export const Delante: React.FC = () => (<><Sombra /><Cambio /><Placa /></>);
