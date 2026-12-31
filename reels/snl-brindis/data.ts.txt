@@ -24,7 +24,7 @@ export const SFX: {t: number; f: string; v: number}[] = [
 ];
 
 // Música de fondo (public/musica.mp3, suave bajo la voz): volumen en dB. Borrar la línea para no usar música.
-export const MUSICA_DB = 0; // ya viene mezclada por reels/snl-brindis/musica_bajo_voz.sh
+export const MUSICA_DB = 0; // ya viene mezclada: calzar_musica.py + musica_bajo_voz.sh (reels/snl-brindis)
 
 // Lista de animaciones del modo editor de la vista previa (nombre, inicio, fin).
 export const EVENTS: {n: string; a: number; b: number}[] = [
